@@ -78,13 +78,17 @@ Widget _infoCard(BuildContext context, String title, List<Widget> children) {
   );
 }
 
-Widget _progress(BuildContext context, String label, String hint) {
+Widget _progress(BuildContext context, String label, String hint,
+    {double? value}) {
   final text = Theme.of(context).textTheme;
   return _infoCard(context, label, [
     const SizedBox(height: 4),
-    const LinearProgressIndicator(minHeight: 8),
+    LinearProgressIndicator(
+        minHeight: 8,
+        value: value,
+        borderRadius: BorderRadius.circular(4)),
     const SizedBox(height: 12),
-    Text(hint,
+    Text(value == null ? hint : '${(value * 100).round()}% · $hint',
         style: text.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant)),
   ]);
@@ -137,13 +141,19 @@ class _ExportBackupScreenState extends ConsumerState<ExportBackupScreen> {
   _ExportPhase _phase = _ExportPhase.prepare;
   String? _path;
   String? _error;
+  double _progress0 = 0;
 
   Future<void> _prepare() async {
-    setState(() => _phase = _ExportPhase.creating);
+    setState(() {
+      _progress0 = 0;
+      _phase = _ExportPhase.creating;
+    });
     try {
       final file = await ref
           .read(backupServiceProvider)
-          .createBackupFile(ref.read(repoProvider));
+          .createBackupFile(ref.read(repoProvider), onProgress: (v) {
+        if (mounted) setState(() => _progress0 = v);
+      });
       if (!mounted) return;
       setState(() {
         _path = file.path;
@@ -194,7 +204,8 @@ class _ExportBackupScreenState extends ConsumerState<ExportBackupScreen> {
           title: 'Creating Backup',
           body: [
             _progress(context, 'Adding records and photos',
-                'Keep this screen open'),
+                'Keep this screen open',
+                value: _progress0),
             const AppNotice(
                 message: 'Please keep $kAppName open until it finishes.'),
           ],

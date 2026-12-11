@@ -37,7 +37,8 @@ class BackupService {
   static const _manifestName = 'backup.json';
 
   /// Creates a shareable ZIP backup of all tables and available photos.
-  Future<File> createBackupFile(Repo repo) async {
+  Future<File> createBackupFile(Repo repo,
+      {void Function(double progress)? onProgress}) async {
     final tables = await repo.dumpAll();
     final payload = <String, Object?>{
       'app': kBackupTag,
@@ -60,11 +61,15 @@ class BackupService {
         if (bird['photo_file'] case final String name)
           if (_isSafeFileName(name)) name,
     };
+    var done = 0;
+    onProgress?.call(0.1);
     for (final name in photoNames) {
       final photo = File(PhotoStore.pathOf(name));
       if (await photo.exists()) {
         await encoder.addFile(photo, 'photos/$name');
       }
+      done++;
+      onProgress?.call(0.1 + 0.85 * done / photoNames.length);
     }
     await encoder.close();
     return file;
