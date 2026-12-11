@@ -25,8 +25,6 @@ class BirdsListScreen extends ConsumerWidget {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: kFabNavClearance),
         child: FloatingActionButton.extended(
-          backgroundColor: PillChrome.activeFill,
-          foregroundColor: PillChrome.activeInk,
           onPressed: () async {
             await Navigator.of(context).push(
               AppMotion.fadeRoute<int>(const BirdFormScreen()),

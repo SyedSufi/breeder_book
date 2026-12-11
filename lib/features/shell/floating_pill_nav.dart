@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/widgets/pill_chrome.dart';
 
-/// Floating capsule nav: dark biophilic bar + brand-green active chip.
+/// Floating capsule nav: themed bar (dark or light) + brand-green active chip.
 class FloatingPillNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
@@ -17,15 +16,9 @@ class FloatingPillNav extends StatelessWidget {
     required this.destinations,
   });
 
-  static const Color bar = PillChrome.surface;
-  static const Color barBorder = AppColors.darkSecondary;
-  static const Color activeFill = PillChrome.activeFill;
-  static const Color activeInk = PillChrome.activeInk;
-  static const Color inactiveIcon = PillChrome.inactiveInk;
-  static const Color inactiveWell = Color(0x33FFFFFF);
-
   @override
   Widget build(BuildContext context) {
+    final c = PillPalette.of(context);
     final reduce = AppMotion.reduceMotionOf(context);
     final duration = reduce ? Duration.zero : AppMotion.micro;
 
@@ -36,12 +29,12 @@ class FloatingPillNav extends StatelessWidget {
         height: 70,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: bar,
+          color: c.surface,
           borderRadius: BorderRadius.circular(40),
-          border: Border.all(color: barBorder, width: 1.5),
+          border: Border.all(color: c.navBorder, width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.22),
+              color: c.shadow,
               blurRadius: 18,
               offset: const Offset(0, 8),
             ),
@@ -98,6 +91,7 @@ class _ActivePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = PillPalette.of(context);
     final icon = destination.selectedIcon ?? destination.icon;
 
     return Semantics(
@@ -109,28 +103,28 @@ class _ActivePill extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(27),
-          splashColor: FloatingPillNav.activeFill.withValues(alpha: 0.3),
+          splashColor: c.activeFill.withValues(alpha: 0.3),
           child: AnimatedContainer(
             duration: duration,
             curve: Curves.easeOutCubic,
             height: 54,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: FloatingPillNav.activeFill,
+              color: c.activeFill,
               borderRadius: BorderRadius.circular(27),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 22, color: FloatingPillNav.activeInk),
+                Icon(icon, size: 22, color: c.activeInk),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     destination.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: FloatingPillNav.activeInk,
+                    style: TextStyle(
+                      color: c.activeInk,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       height: 1.1,
@@ -159,6 +153,7 @@ class _InactiveCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = PillPalette.of(context);
     return Semantics(
       button: true,
       selected: false,
@@ -168,21 +163,21 @@ class _InactiveCircle extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),
-          splashColor: Colors.white.withValues(alpha: 0.12),
+          splashColor: c.inactiveInk.withValues(alpha: 0.12),
           child: AnimatedContainer(
             duration: duration,
             curve: Curves.easeOutCubic,
             width: 54,
             height: 54,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: FloatingPillNav.inactiveWell,
+            decoration: BoxDecoration(
+              color: c.inactiveWell,
               shape: BoxShape.circle,
             ),
             child: Icon(
               destination.icon,
               size: 22,
-              color: FloatingPillNav.inactiveIcon,
+              color: c.inactiveInk,
             ),
           ),
         ),

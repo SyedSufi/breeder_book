@@ -1,4 +1,6 @@
+import 'package:breeder_book/core/theme/theme_mode_pref.dart';
 import 'package:breeder_book/core/utils.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -35,5 +37,13 @@ void main() {
     expect(isValidEmail('no-at.com'), isFalse);
     expect(isValidEmail('a@b'), isFalse);
     expect(isValidEmail(''), isFalse);
+  });
+
+  test('theme mode names round-trip; unknown means system', () {
+    for (final m in ThemeMode.values) {
+      expect(themeModeFromName(themeModeName(m)), m);
+    }
+    expect(themeModeFromName(null), ThemeMode.system);
+    expect(themeModeFromName('purple'), ThemeMode.system);
   });
 }

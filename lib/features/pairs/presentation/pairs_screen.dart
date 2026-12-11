@@ -5,7 +5,6 @@ import '../../../core/constants.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/utils.dart';
 import '../../../core/widgets/helpers.dart';
-import '../../../core/widgets/pill_chrome.dart';
 import '../../../core/widgets/section_chrome.dart';
 import 'pair_detail_screen.dart';
 import 'pair_form_screen.dart';
@@ -24,8 +23,6 @@ class PairsScreen extends ConsumerWidget {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: kFabNavClearance),
         child: FloatingActionButton.extended(
-          backgroundColor: PillChrome.activeFill,
-          foregroundColor: PillChrome.activeInk,
           onPressed: () async {
             final id = await Navigator.of(context).push<int>(
               AppMotion.fadeRoute<int>(const PairFormScreen()),

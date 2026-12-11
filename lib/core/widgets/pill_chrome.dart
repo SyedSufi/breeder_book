@@ -3,19 +3,70 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 
-/// Dark biophilic chrome for floating nav, search, and filter pills.
-/// Colors map to [AppColors] so daily paths stay one green brand family
-/// (closes dual navy/lime vs mint/forest chrome).
-abstract final class PillChrome {
-  static const Color surface = AppColors.darkCard;
-  static const Color surfaceDeep = AppColors.darkMuted;
-  static const Color border = AppColors.darkBorder;
-  static const Color activeFill = AppColors.darkPrimary;
-  static const Color activeInk = AppColors.darkOnPrimary;
-  static const Color inactiveFill = Color(0xFF243D2E);
-  static const Color inactiveInk = AppColors.darkForeground;
-  static const Color hint = AppColors.darkMutedForeground;
-  static const Color icon = AppColors.darkForeground;
+/// Colors for the floating nav, search and filter pills. Follows the app theme:
+/// dark biophilic surfaces in dark mode, white/mint surfaces in light mode.
+/// Both map to [AppColors], so the brand stays one green family.
+class PillPalette {
+  final Color surface; // nav bar
+  final Color surfaceDeep; // search field
+  final Color border;
+  final Color navBorder;
+  final Color activeFill;
+  final Color activeInk;
+  final Color inactiveFill;
+  final Color inactiveInk;
+  final Color inactiveWell; // circle behind inactive nav icons
+  final Color hint;
+  final Color icon;
+  final Color shadow;
+
+  const PillPalette({
+    required this.surface,
+    required this.surfaceDeep,
+    required this.border,
+    required this.navBorder,
+    required this.activeFill,
+    required this.activeInk,
+    required this.inactiveFill,
+    required this.inactiveInk,
+    required this.inactiveWell,
+    required this.hint,
+    required this.icon,
+    required this.shadow,
+  });
+
+  static const PillPalette dark = PillPalette(
+    surface: AppColors.darkCard,
+    surfaceDeep: AppColors.darkMuted,
+    border: AppColors.darkBorder,
+    navBorder: AppColors.darkSecondary,
+    activeFill: AppColors.darkPrimary,
+    activeInk: AppColors.darkOnPrimary,
+    inactiveFill: Color(0xFF243D2E),
+    inactiveInk: AppColors.darkForeground,
+    inactiveWell: Color(0x33FFFFFF),
+    hint: AppColors.darkMutedForeground,
+    icon: AppColors.darkForeground,
+    shadow: Color(0x38000000),
+  );
+
+  static const PillPalette light = PillPalette(
+    surface: AppColors.card,
+    surfaceDeep: AppColors.muted,
+    border: Color(0xFFC5DDD0),
+    navBorder: Color(0xFFC5DDD0),
+    activeFill: AppColors.primary,
+    activeInk: AppColors.onPrimary,
+    inactiveFill: Color(0xFFDCFCE7),
+    inactiveInk: AppColors.foreground,
+    inactiveWell: Color(0xFFDCFCE7),
+    hint: AppColors.mutedForeground,
+    icon: AppColors.foreground,
+    shadow: Color(0x1F000000),
+  );
+
+  static PillPalette of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? dark : light;
 }
 
 /// Pill-shaped search field matching the floating-nav chrome language.
@@ -33,32 +84,33 @@ class PillSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = PillPalette.of(context);
     return Container(
       height: 52,
       decoration: BoxDecoration(
-        color: PillChrome.surfaceDeep.withValues(alpha: 0.92),
+        color: c.surfaceDeep.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: PillChrome.border, width: 1.2),
+        border: Border.all(color: c.border, width: 1.2),
       ),
       alignment: Alignment.center,
       child: TextField(
         controller: controller,
         onChanged: onChanged,
-        style: const TextStyle(
-          color: PillChrome.inactiveInk,
+        style: TextStyle(
+          color: c.inactiveInk,
           fontSize: 16,
           fontWeight: FontWeight.w500,
         ),
-        cursorColor: PillChrome.activeFill,
+        cursorColor: c.activeFill,
         decoration: InputDecoration(
           isDense: true,
           filled: false,
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search,
-            color: PillChrome.icon,
+            color: c.icon,
             size: 22,
           ),
           prefixIconConstraints: const BoxConstraints(
@@ -66,8 +118,8 @@ class PillSearchField extends StatelessWidget {
             minHeight: 48,
           ),
           hintText: hintText,
-          hintStyle: const TextStyle(
-            color: PillChrome.hint,
+          hintStyle: TextStyle(
+            color: c.hint,
             fontSize: 16,
             fontWeight: FontWeight.w400,
           ),
@@ -138,6 +190,7 @@ class PillFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = PillPalette.of(context);
     final reduce = AppMotion.reduceMotionOf(context);
     final duration = reduce ? Duration.zero : AppMotion.micro;
 
@@ -157,13 +210,13 @@ class PillFilterChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? PillChrome.activeFill : PillChrome.inactiveFill,
+              color: selected ? c.activeFill : c.inactiveFill,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Text(
               label,
               style: TextStyle(
-                color: selected ? PillChrome.activeInk : PillChrome.inactiveInk,
+                color: selected ? c.activeInk : c.inactiveInk,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 height: 1.1,

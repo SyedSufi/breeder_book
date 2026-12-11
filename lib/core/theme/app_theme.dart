@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../widgets/pill_chrome.dart';
 import 'app_colors.dart';
 
 /// Corner radii — Organic Biophilic (16–24px).
@@ -155,9 +154,9 @@ ThemeData _build(ColorScheme scheme, Brightness brightness) {
       }),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      // Match pill chrome (lime + dark ink) used by nav / filters.
-      backgroundColor: PillChrome.activeFill,
-      foregroundColor: PillChrome.activeInk,
+      // Same brand green as the active pill in nav / filters (follows the theme).
+      backgroundColor: scheme.primary,
+      foregroundColor: scheme.onPrimary,
       elevation: 3,
       focusElevation: 4,
       highlightElevation: 2,

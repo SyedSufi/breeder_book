@@ -31,11 +31,19 @@ class AppPrefs {
     } catch (_) {}
   }
 
+  /// 'system' (default), 'light' or 'dark'.
+  static String? get themeMode => _data['theme_mode'] as String?;
+
   static bool get autoBackup => _data['auto_backup'] == true;
   static String? get cloudUserId => _data['cloud_user_id'] as String?;
   static String? get lastFingerprint => _data['last_fingerprint'] as String?;
   static DateTime? get lastBackupAt =>
       DateTime.tryParse((_data['last_backup_at'] as String?) ?? '');
+
+  static Future<void> setThemeMode(String name) async {
+    _data['theme_mode'] = name;
+    await _save();
+  }
 
   static Future<void> setAutoBackup(bool v) async {
     _data['auto_backup'] = v;
