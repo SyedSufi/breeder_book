@@ -115,9 +115,15 @@ class EggListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dueSoon = isDueSoon(dueIso);
+    final scheme = Theme.of(context).colorScheme;
     return ListTile(
       dense: true,
-      contentPadding: EdgeInsets.zero,
+      tileColor:
+          dueSoon ? scheme.tertiaryContainer.withValues(alpha: 0.6) : null,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      contentPadding:
+          dueSoon ? const EdgeInsets.symmetric(horizontal: 8) : EdgeInsets.zero,
       leading: Icon(
         eggStatusIcon(egg.status),
         color: eggStatusColor(egg.status),
@@ -129,6 +135,7 @@ class EggListTile extends StatelessWidget {
         if (egg.status == 'hatched' && egg.hatchDate != null)
           'on ${showDate(egg.hatchDate)}',
         if (dueIso != null) 'due ${showDate(dueIso)}',
+        if (dueSoon) _dueLabel(daysUntil(dueIso)!),
       ].join(' · ')),
       trailing: egg.chickBirdId != null
           ? const Icon(Icons.flutter_dash, size: 20)
@@ -211,4 +218,10 @@ class ClutchRoundCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _dueLabel(int days) {
+  if (days < 0) return 'overdue ${-days}d';
+  if (days == 0) return 'due today!';
+  return 'due in ${days}d';
 }

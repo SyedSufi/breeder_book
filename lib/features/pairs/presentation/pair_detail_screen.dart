@@ -31,7 +31,9 @@ class PairDetailScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text('Error: $e')),
+        body: ErrorState(
+          onRetry: () => invalidatePairCaches(ref, pairId: pairId),
+        ),
       ),
       data: (data) {
         if (data == null) {
@@ -280,7 +282,8 @@ class _PairDetailBody extends ConsumerWidget {
             child: Column(
               children: [
                 BirdSelectTile(
-                  title: male == null ? 'Male (removed)' : 'Male: ${male.label}',
+                  title:
+                      male == null ? 'Male (removed)' : 'Male: ${male.label}',
                   bird: male,
                   isMale: true,
                   subtitle: male == null ? null : birdSubtitle(male),
@@ -303,8 +306,9 @@ class _PairDetailBody extends ConsumerWidget {
                 ),
                 ListTile(
                   leading: const Icon(Icons.home_outlined),
-                  title: Text(
-                      (p.cage ?? '').isEmpty ? 'No cage set' : 'Cage ${p.cage}'),
+                  title: Text((p.cage ?? '').isEmpty
+                      ? 'No cage set'
+                      : 'Cage ${p.cage}'),
                   subtitle: Text(
                       'Paired ${showDate(p.startDate)}${p.endDate == null ? '' : ' · Ended ${showDate(p.endDate)}'}'),
                   trailing: TextButton(
@@ -321,6 +325,14 @@ class _PairDetailBody extends ConsumerWidget {
             'Eggs: ${eggs.length} · Fertile: $fertile · Infertile: $infertile · Hatched: $hatched',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
+          if (hatchRatePercent(hatched, eggs.length) case final rate?)
+            Text(
+              'Hatch rate: $rate% ($hatched of ${eggs.length} eggs)',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
           Text(
             'Expected incubation: $incubationDays days',
             style: Theme.of(context).textTheme.bodySmall,

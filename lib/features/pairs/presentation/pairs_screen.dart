@@ -44,7 +44,8 @@ class PairsScreen extends ConsumerWidget {
       ),
       body: asyncPairs.when(
         loading: () => const AppLoadingBody(),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) =>
+            ErrorState(onRetry: () => ref.invalidate(pairsListProvider)),
         data: (list) {
           if (list.isEmpty) {
             return const EmptyState(

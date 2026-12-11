@@ -31,7 +31,8 @@ class BirdDetailScreen extends ConsumerWidget {
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: Center(child: Text('Error: $e')),
+        body: ErrorState(
+            onRetry: () => invalidateBirdCaches(ref, birdId: birdId)),
       ),
       data: (b) {
         if (b == null) {

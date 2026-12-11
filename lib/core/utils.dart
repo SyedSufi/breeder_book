@@ -50,3 +50,23 @@ String ageText(String? hatchIso, {DateTime? now}) {
   if (months >= 1) return '${months}m';
   return '${n.difference(h).inDays}d';
 }
+
+/// Whole percent of eggs that hatched; null when there are no eggs.
+int? hatchRatePercent(int hatched, int totalEggs) =>
+    totalEggs <= 0 ? null : (hatched * 100 / totalEggs).round();
+
+/// Days from today (date only) until [dueIso]; negative if overdue; null if unknown.
+int? daysUntil(String? dueIso, {DateTime? now}) {
+  final d = parseIso(dueIso);
+  if (d == null) return null;
+  final n = now ?? DateTime.now();
+  return DateTime(d.year, d.month, d.day)
+      .difference(DateTime(n.year, n.month, n.day))
+      .inDays;
+}
+
+/// True when an egg is due today, overdue, or within [withinDays] days.
+bool isDueSoon(String? dueIso, {int withinDays = 3, DateTime? now}) {
+  final days = daysUntil(dueIso, now: now);
+  return days != null && days <= withinDays;
+}

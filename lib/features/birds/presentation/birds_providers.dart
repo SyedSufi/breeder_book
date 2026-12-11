@@ -4,25 +4,42 @@ import '../../../core/db/repository.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
 
+/// Sort keys understood by [Repo.birds].
+const Map<String, String> kBirdSortLabels = {
+  'newest': 'Newest first',
+  'ring': 'Ring number',
+  'age': 'Age (oldest first)',
+};
+
 class BirdsFilter {
   final String query;
   final String? status;
+  final String sort;
 
-  const BirdsFilter({this.query = '', this.status});
+  const BirdsFilter({this.query = '', this.status, this.sort = 'newest'});
 
-  BirdsFilter copyWith({String? query, String? status, bool clearStatus = false}) {
+  BirdsFilter copyWith({
+    String? query,
+    String? status,
+    bool clearStatus = false,
+    String? sort,
+  }) {
     return BirdsFilter(
       query: query ?? this.query,
       status: clearStatus ? null : (status ?? this.status),
+      sort: sort ?? this.sort,
     );
   }
 
   @override
   bool operator ==(Object other) =>
-      other is BirdsFilter && other.query == query && other.status == status;
+      other is BirdsFilter &&
+      other.query == query &&
+      other.status == status &&
+      other.sort == sort;
 
   @override
-  int get hashCode => Object.hash(query, status);
+  int get hashCode => Object.hash(query, status, sort);
 }
 
 final birdsFilterProvider =
@@ -35,6 +52,7 @@ final birdsListProvider = FutureProvider.autoDispose<List<Bird>>((ref) async {
   return ref.read(repoProvider).birds(
         query: filter.query,
         status: filter.status,
+        sort: filter.sort,
       );
 });
 

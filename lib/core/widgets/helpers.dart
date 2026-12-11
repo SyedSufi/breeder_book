@@ -295,7 +295,8 @@ class _BirdPickerSheetState extends State<_BirdPickerSheet> {
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height * 0.75;
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SizedBox(
         height: height,
         child: Column(
@@ -367,9 +368,8 @@ class AppSurfaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(AppRadii.lg);
-    Widget content = padding == null
-        ? child
-        : Padding(padding: padding!, child: child);
+    Widget content =
+        padding == null ? child : Padding(padding: padding!, child: child);
 
     content = Material(
       color: scheme.surface,
@@ -426,6 +426,42 @@ class EmptyState extends StatelessWidget {
                     height: 1.4,
                   ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Friendly load-error body with an optional retry button.
+class ErrorState extends StatelessWidget {
+  final VoidCallback? onRetry;
+
+  const ErrorState({super.key, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, size: 48, color: scheme.error),
+            const SizedBox(height: 12),
+            Text(
+              'Something went wrong while loading. Your data is safe.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 12),
+              FilledButton.tonal(
+                onPressed: onRetry,
+                child: const Text('Try again'),
+              ),
+            ],
           ],
         ),
       ),

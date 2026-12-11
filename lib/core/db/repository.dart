@@ -125,6 +125,7 @@ class Repo {
     String? status,
     List<String>? genders,
     int? excludeId,
+    String sort = 'newest',
   }) async {
     final db = await _db;
     final where = <String>[];
@@ -152,9 +153,23 @@ class Repo {
 
     final sql = '$_birdSelect'
         '${where.isEmpty ? '' : ' WHERE ${where.join(' AND ')}'}'
-        ' ORDER BY b.id DESC';
+        ' ORDER BY ${_birdOrder(sort)}';
     final rows = await db.rawQuery(sql, args);
     return rows.map(Bird.fromMap).toList();
+  }
+
+  /// Whitelisted ORDER BY (never interpolate user text). Age = oldest first;
+  /// birds without a hatch date go last.
+  static String _birdOrder(String sort) {
+    switch (sort) {
+      case 'ring':
+        return 'b.ring_no COLLATE NOCASE ASC, b.id DESC';
+      case 'age':
+        return "(b.hatch_date IS NULL OR b.hatch_date = '') ASC, "
+            'b.hatch_date ASC, b.id DESC';
+      default:
+        return 'b.id DESC';
+    }
   }
 
   Future<Bird?> getBird(int id) async {
@@ -232,8 +247,8 @@ class Repo {
         'WHERE mother_id = ?',
         [id, id],
       );
-      await txn.rawUpdate(
-          'UPDATE pairs SET male_id = NULL WHERE male_id = ?', [id]);
+      await txn
+          .rawUpdate('UPDATE pairs SET male_id = NULL WHERE male_id = ?', [id]);
       await txn.rawUpdate(
           'UPDATE pairs SET female_id = NULL WHERE female_id = ?', [id]);
       await txn.rawUpdate(
@@ -396,9 +411,9 @@ class Repo {
     final db = await _db;
     final out = <String, int>{};
     for (final t in ['birds', 'pairs', 'eggs']) {
-      out[t] = Sqflite.firstIntValue(
-              await db.rawQuery('SELECT COUNT(*) FROM $t')) ??
-          0;
+      out[t] =
+          Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM $t')) ??
+              0;
     }
     return out;
   }

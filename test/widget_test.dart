@@ -13,4 +13,19 @@ void main() {
     expect(showDate('2024-03-05'), '5 Mar 2024');
     expect(showDate(null), '-');
   });
+
+  test('hatchRatePercent handles empty and rounds', () {
+    expect(hatchRatePercent(0, 0), isNull);
+    expect(hatchRatePercent(2, 3), 67);
+    expect(hatchRatePercent(4, 4), 100);
+  });
+
+  test('isDueSoon flags eggs within 3 days or overdue', () {
+    final now = DateTime(2026, 3, 10, 15);
+    expect(isDueSoon('2026-03-13', now: now), isTrue);
+    expect(isDueSoon('2026-03-14', now: now), isFalse);
+    expect(isDueSoon('2026-03-08', now: now), isTrue);
+    expect(isDueSoon(null, now: now), isFalse);
+    expect(daysUntil('2026-03-10', now: now), 0);
+  });
 }

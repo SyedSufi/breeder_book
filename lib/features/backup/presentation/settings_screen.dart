@@ -188,7 +188,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   title: const Text(kAppName),
                   subtitle: const Text(
-                      'Version 0.1.0 (MVP). Photos are not included in backup files yet.'),
+                      'Version 0.1.0 (MVP).'),
                 ),
               ),
             ],

@@ -66,11 +66,56 @@ class BirdsListScreen extends ConsumerWidget {
                 PillFilterOption(id: s, label: cap(s)),
             ],
           ),
-          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 8, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    asyncBirds.maybeWhen(
+                      data: (l) =>
+                          l.length == 1 ? '1 bird' : '${l.length} birds',
+                      orElse: () => '',
+                    ),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                  ),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'Sort',
+                  initialValue: filter.sort,
+                  onSelected: (v) => ref
+                      .read(birdsFilterProvider.notifier)
+                      .state = filter.copyWith(sort: v),
+                  itemBuilder: (_) => [
+                    for (final e in kBirdSortLabels.entries)
+                      PopupMenuItem<String>(value: e.key, child: Text(e.value)),
+                  ],
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.sort, size: 20, color: scheme.primary),
+                        const SizedBox(width: 6),
+                        Text(
+                          kBirdSortLabels[filter.sort] ?? 'Sort',
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: asyncBirds.when(
               loading: () => const AppLoadingBody(),
-              error: (e, _) => Center(child: Text('Error: $e')),
+              error: (e, _) =>
+                  ErrorState(onRetry: () => ref.invalidate(birdsListProvider)),
               data: (list) {
                 if (list.isEmpty) {
                   return EmptyState(

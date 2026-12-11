@@ -31,7 +31,8 @@ class SpeciesScreen extends ConsumerWidget {
       ),
       body: asyncCatalog.when(
         loading: () => const AppLoadingBody(),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) =>
+            ErrorState(onRetry: () => invalidateSpeciesCaches(ref)),
         data: (catalog) {
           if (catalog.species.isEmpty) {
             return const EmptyState(
@@ -109,8 +110,8 @@ class _SpeciesTile extends ConsumerWidget {
     Future<void> deleteSpecies() async {
       if (await ref.read(repoProvider).speciesInUse(s.id!)) {
         if (context.mounted) {
-          snack(context,
-              'Some birds use this species, so it cannot be deleted.');
+          snack(
+              context, 'Some birds use this species, so it cannot be deleted.');
         }
         return;
       }
@@ -128,8 +129,8 @@ class _SpeciesTile extends ConsumerWidget {
 
     return ExpansionTile(
       title: Text(s.name),
-      subtitle:
-          Text('Incubation ${s.incubationDays} days · ${muts.length} mutations'),
+      subtitle: Text(
+          'Incubation ${s.incubationDays} days · ${muts.length} mutations'),
       children: [
         for (final m in muts)
           ListTile(
@@ -155,8 +156,8 @@ class _SpeciesTile extends ConsumerWidget {
         ListTile(
           dense: true,
           leading: const Icon(Icons.delete_outline, color: Colors.red),
-          title: const Text('Delete species',
-              style: TextStyle(color: Colors.red)),
+          title:
+              const Text('Delete species', style: TextStyle(color: Colors.red)),
           onTap: deleteSpecies,
         ),
       ],
