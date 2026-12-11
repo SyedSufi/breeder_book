@@ -107,6 +107,15 @@ class Repo {
     return (n ?? 0) > 0;
   }
 
+  /// Ring numbers of birds using a mutation (for the "Used by" hint).
+  Future<List<String>> mutationBirdRings(int id) async {
+    final db = await _db;
+    final rows = await db.rawQuery(
+        'SELECT ring_no FROM birds WHERE mutation_id = ? ORDER BY ring_no',
+        [id]);
+    return [for (final r in rows) '${r['ring_no']}'];
+  }
+
   Future<void> deleteMutation(int id) async {
     final db = await _db;
     await db.delete('mutations', where: 'id = ?', whereArgs: [id]);

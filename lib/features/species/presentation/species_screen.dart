@@ -132,8 +132,10 @@ class _ExpandedSpecies extends ConsumerWidget {
     Future<void> deleteMutation(Mutation m) async {
       if (await repo.mutationInUse(m.id!)) {
         if (context.mounted) {
-          snack(context,
-              'This mutation is used by some birds, so it cannot be deleted.');
+          await showInfoSheet(context,
+              title: 'Cannot delete ${m.name}',
+              message:
+                  'Birds still use this mutation. Change those birds first.');
         }
         return;
       }
@@ -165,7 +167,10 @@ class _ExpandedSpecies extends ConsumerWidget {
 
     Future<void> deleteSpecies(bool inUse) async {
       if (inUse) {
-        snack(context, 'Some birds use this species, so it cannot be deleted.');
+        await showInfoSheet(context,
+            title: 'Cannot delete ${s.name}',
+            message:
+                'Birds still use this species, so it is protected. Move or remove those birds first.');
         return;
       }
       final ok = await confirm(
@@ -218,12 +223,21 @@ class _ExpandedSpecies extends ConsumerWidget {
               ),
               const SizedBox(height: 8),
               for (final m in mutations)
-                row(
-                  m.name,
-                  'Mutation',
-                  Icon(LucideIcons.trash2,
-                      size: 20, color: scheme.onSurfaceVariant),
-                  () => deleteMutation(m),
+                FutureBuilder<List<String>>(
+                  future: repo.mutationBirdRings(m.id!),
+                  builder: (_, snap) {
+                    final rings = snap.data ?? const <String>[];
+                    final sub = rings.isEmpty
+                        ? 'No birds using this value'
+                        : 'Used by ${rings.length > 2 ? '${rings.take(2).join(', ')} +${rings.length - 2}' : rings.join(' and ')}';
+                    return row(
+                      m.name,
+                      sub,
+                      Icon(LucideIcons.trash2,
+                          size: 20, color: scheme.onSurfaceVariant),
+                      () => deleteMutation(m),
+                    );
+                  },
                 ),
               row(
                 'Add Mutation',

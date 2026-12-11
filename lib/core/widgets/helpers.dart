@@ -470,10 +470,19 @@ class _NewSpeciesSheetState extends State<_NewSpeciesSheet> {
     super.dispose();
   }
 
+  String? _nameError;
+  String? _daysError;
+
   void _submit() {
     final name = _nameCtrl.text.trim();
-    final days = int.tryParse(_daysCtrl.text.trim()) ?? 18;
-    Navigator.pop(context, (name: name, days: days));
+    final days = int.tryParse(_daysCtrl.text.trim());
+    setState(() {
+      _nameError = name.isEmpty ? 'Species name is required' : null;
+      _daysError =
+          days == null || days < 5 || days > 60 ? 'Enter 5 to 60 days' : null;
+    });
+    if (_nameError != null || _daysError != null) return;
+    Navigator.pop(context, (name: name, days: days!));
   }
 
   @override
@@ -489,9 +498,10 @@ class _NewSpeciesSheetState extends State<_NewSpeciesSheet> {
           autofocus: true,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-            labelText: 'Species name',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            errorText: _nameError,
+            labelText: 'Species name *',
+            border: const OutlineInputBorder(),
             floatingLabelBehavior: FloatingLabelBehavior.always,
           ),
         ),
@@ -501,16 +511,17 @@ class _NewSpeciesSheetState extends State<_NewSpeciesSheet> {
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _submit(),
-          decoration: const InputDecoration(
-            labelText: 'Incubation days',
+          decoration: InputDecoration(
+            errorText: _daysError,
+            labelText: 'Incubation days *',
             helperText: 'Used to show the expected hatch date',
-            border: OutlineInputBorder(),
+            border: const OutlineInputBorder(),
             floatingLabelBehavior: FloatingLabelBehavior.always,
           ),
         ),
         const SizedBox(height: 20),
         _SheetButtons(
-          okText: 'Add',
+          okText: 'Save Species',
           onCancel: () => Navigator.pop(context),
           onOk: _submit,
         ),
