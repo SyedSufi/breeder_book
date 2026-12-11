@@ -483,6 +483,69 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
     );
   }
 
+  /// "Bird Photo": large preview with Take / Choose / Remove.
+  Future<void> _photoOptions() async {
+    final file = _b.photoFile;
+    if (file == null || !PhotoStore.exists(file)) return;
+    final choice = await showAppSheet<String>(
+      context,
+      builder: (ctx) {
+        final scheme = Theme.of(ctx).colorScheme;
+        Widget row(String label, IconData icon, String value,
+                {bool danger = false}) =>
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(label,
+                  style: Theme.of(ctx)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(color: danger ? scheme.error : null)),
+              trailing: Icon(icon,
+                  size: 22,
+                  color: danger ? scheme.error : scheme.onSurfaceVariant),
+              onTap: () => Navigator.pop(ctx, value),
+            );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Bird Photo', style: Theme.of(ctx).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              child: AspectRatio(
+                aspectRatio: 4 / 3,
+                child: Image.file(File(PhotoStore.pathOf(file)),
+                    fit: BoxFit.cover),
+              ),
+            ),
+            const SizedBox(height: 8),
+            row('Take Photo', LucideIcons.camera, 'camera'),
+            row('Choose Gallery', LucideIcons.image, 'gallery'),
+            row('Remove', LucideIcons.trash2, 'remove', danger: true),
+            const AppNotice(
+              message:
+                  'A new photo is applied only after you pick it. Going back keeps the previous image.',
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'camera':
+        await _pickPhoto(ImageSource.camera);
+      case 'gallery':
+        await _pickPhoto(ImageSource.gallery);
+      case 'remove':
+        setState(() => _b.photoFile = null);
+    }
+  }
+
   Widget _photoCard() {
     final scheme = Theme.of(context).colorScheme;
     final hasPhoto = PhotoStore.exists(_b.photoFile);
@@ -491,23 +554,25 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
       children: [
         Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadii.md),
-              child: SizedBox(
-                width: 88,
-                height: 88,
-                child: hasPhoto
-                    ? Image.file(
-                        File(PhotoStore.pathOf(_b.photoFile!)),
-                        fit: BoxFit.cover,
-                      )
-                    : Container(
-                        color: scheme.primaryContainer,
-                        child: Icon(LucideIcons.camera,
-                            size: 28, color: scheme.primary),
-                      ),
-              ),
-            ),
+            GestureDetector(
+                onTap: hasPhoto ? _photoOptions : null,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.md),
+                  child: SizedBox(
+                    width: 88,
+                    height: 88,
+                    child: hasPhoto
+                        ? Image.file(
+                            File(PhotoStore.pathOf(_b.photoFile!)),
+                            fit: BoxFit.cover,
+                          )
+                        : Container(
+                            color: scheme.primaryContainer,
+                            child: Icon(LucideIcons.camera,
+                                size: 28, color: scheme.primary),
+                          ),
+                  ),
+                )),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
