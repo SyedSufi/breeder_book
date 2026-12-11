@@ -6,11 +6,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/auth/auth_config.dart';
 import 'core/db/database.dart';
+import 'core/services/app_prefs.dart';
 import 'core/services/photo_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await PhotoStore.init();
+  await AppPrefs.init();
   await AppDatabase.instance.db; // open (and create/migrate) the database
   if (isAuthConfigured) {
     try {

@@ -10,6 +10,7 @@ import '../../../core/widgets/helpers.dart';
 import '../../../core/widgets/section_chrome.dart';
 import '../../species/presentation/species_screen.dart';
 import '../../auth/presentation/account_card.dart';
+import 'cloud_backup_card.dart';
 import 'backup_providers.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -136,6 +137,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               const SizedBox(height: 14),
               const AccountCard(),
+              const CloudBackupCard(),
               const SizedBox(height: 14),
               AppSurfaceCard(
                 child: Column(
