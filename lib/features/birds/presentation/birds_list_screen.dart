@@ -125,6 +125,12 @@ class _BirdsListScreenState extends ConsumerState<BirdsListScreen> {
     }
 
     final children = <Widget>[];
+    if (ref.watch(offlineProvider).valueOrNull == true) {
+      children.add(const AppNotice(
+        icon: LucideIcons.wifiOff,
+        message: 'Offline · All local records and edits are available.',
+      ));
+    }
     if (isEmptyApp) {
       children.add(const Align(
         alignment: Alignment.centerLeft,

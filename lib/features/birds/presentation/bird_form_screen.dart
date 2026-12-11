@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/models/models.dart';
@@ -310,6 +311,13 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                 onPressed: () => Navigator.pop(ctx, true),
                 child: const Text('Choose Gallery'),
               ),
+            FilledButton(
+              onPressed: () {
+                openAppSettings();
+                Navigator.pop(ctx, false);
+              },
+              child: const Text('Open App Settings'),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: const Text('Continue without photo'),

@@ -46,6 +46,7 @@ Known version-drift spots:
 - `DropdownButtonFormField(value: ...)` may be deprecated in newer Flutter; keep controlled `value` when State owns selection.
 - `share_plus` is pinned (`Share.shareXFiles`). Newer majors changed the API; only upgrade deliberately.
 - `Color.withValues(alpha:)` needs Flutter >= 3.27.
+- `connectivity_plus` 7.3.1 (offline banner only; app never requires internet) and `permission_handler` 12.0.1 ("Open App Settings" on denied camera). Owner approved both. permission_handler 13.x needs compileSdk 37, which AGP 9.1 here does not support - keep 12.x until the toolchain moves.
 
 ## 4. Project layout
 
