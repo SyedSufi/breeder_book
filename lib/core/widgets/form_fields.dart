@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'helpers.dart';
+
 /// Outlined text / form field — shared chrome for all forms.
 class AppTextField extends StatelessWidget {
   final TextEditingController? controller;
@@ -53,35 +55,53 @@ class AppTextField extends StatelessWidget {
   }
 }
 
-/// Controlled dropdown for short enums (status, etc.).
-class AppDropdownField<T> extends StatelessWidget {
+/// Short list of choices (status, etc.). Looks like a dropdown but opens a bottom sheet.
+class AppSelectField<T> extends StatelessWidget {
   final T? value;
   final String label;
-  final List<DropdownMenuItem<T>> items;
-  final ValueChanged<T?>? onChanged;
-  final bool isExpanded;
+  final List<SheetOption<T>> options;
+  final ValueChanged<T>? onChanged;
 
-  const AppDropdownField({
+  const AppSelectField({
     super.key,
     required this.value,
     required this.label,
-    required this.items,
+    required this.options,
     this.onChanged,
-    this.isExpanded = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<T>(
-      // ignore: deprecated_member_use — controlled by State
-      value: value,
-      isExpanded: isExpanded,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
+    String? current;
+    for (final o in options) {
+      if (o.value == value) current = o.label;
+    }
+    return InkWell(
+      borderRadius: BorderRadius.circular(4),
+      onTap: onChanged == null
+          ? null
+          : () async {
+              final picked = await showOptionSheet<T>(
+                context,
+                title: label,
+                options: options,
+                selected: value,
+              );
+              if (picked != null) onChanged!(picked);
+            },
+      child: InputDecorator(
+        isEmpty: false,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+          suffixIcon: const Icon(Icons.arrow_drop_down),
+        ),
+        child: Text(
+          current ?? '',
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
       ),
-      items: items,
-      onChanged: onChanged,
     );
   }
 }
@@ -129,9 +149,8 @@ class PickerFormField extends StatelessWidget {
             child: Text(
               hasValue ? valueText! : hint,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: hasValue
-                        ? scheme.onSurface
-                        : scheme.onSurfaceVariant,
+                    color:
+                        hasValue ? scheme.onSurface : scheme.onSurfaceVariant,
                   ),
             ),
           ),

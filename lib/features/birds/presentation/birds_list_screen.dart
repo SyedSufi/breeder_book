@@ -80,16 +80,23 @@ class BirdsListScreen extends ConsumerWidget {
                         ),
                   ),
                 ),
-                PopupMenuButton<String>(
-                  tooltip: 'Sort',
-                  initialValue: filter.sort,
-                  onSelected: (v) => ref
-                      .read(birdsFilterProvider.notifier)
-                      .state = filter.copyWith(sort: v),
-                  itemBuilder: (_) => [
-                    for (final e in kBirdSortLabels.entries)
-                      PopupMenuItem<String>(value: e.key, child: Text(e.value)),
-                  ],
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () async {
+                    final v = await showOptionSheet<String>(
+                      context,
+                      title: 'Sort birds',
+                      selected: filter.sort,
+                      options: [
+                        for (final e in kBirdSortLabels.entries)
+                          SheetOption<String>(value: e.key, label: e.value),
+                      ],
+                    );
+                    if (v != null) {
+                      ref.read(birdsFilterProvider.notifier).state =
+                          filter.copyWith(sort: v);
+                    }
+                  },
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

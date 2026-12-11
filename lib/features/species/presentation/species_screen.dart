@@ -23,7 +23,7 @@ class SpeciesScreen extends ConsumerWidget {
             tooltip: 'Add species',
             icon: const Icon(Icons.add),
             onPressed: () async {
-              await addSpeciesDialog(context, ref.read(repoProvider));
+              await addSpeciesSheet(context, ref.read(repoProvider));
               invalidateSpeciesCaches(ref);
             },
           ),

@@ -81,8 +81,10 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
     final mutations = _b.speciesId == null
         ? <Mutation>[]
         : await repo.mutations(speciesId: _b.speciesId);
-    final father = _b.fatherId == null ? null : await repo.getBird(_b.fatherId!);
-    final mother = _b.motherId == null ? null : await repo.getBird(_b.motherId!);
+    final father =
+        _b.fatherId == null ? null : await repo.getBird(_b.fatherId!);
+    final mother =
+        _b.motherId == null ? null : await repo.getBird(_b.motherId!);
     if (!mounted) return;
     setState(() {
       _species = species;
@@ -102,7 +104,7 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
   }
 
   Future<void> _addSpecies() async {
-    final id = await addSpeciesDialog(context, ref.read(repoProvider));
+    final id = await addSpeciesSheet(context, ref.read(repoProvider));
     if (id == null) return;
     invalidateSpeciesCaches(ref);
     final species = await ref.read(repoProvider).species();
@@ -450,17 +452,14 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                   const SizedBox(height: 16),
                   const Divider(height: 1),
                   const SizedBox(height: 20),
-                  AppDropdownField<String>(
+                  AppSelectField<String>(
                     value: _b.status,
                     label: 'Status',
-                    items: [
+                    options: [
                       for (final s in kBirdStatuses)
-                        DropdownMenuItem<String>(
-                          value: s,
-                          child: Text(cap(s)),
-                        ),
+                        SheetOption<String>(value: s, label: cap(s)),
                     ],
-                    onChanged: (v) => setState(() => _b.status = v ?? 'active'),
+                    onChanged: (v) => setState(() => _b.status = v),
                   ),
                   const SizedBox(height: 16),
                   AppTextField(

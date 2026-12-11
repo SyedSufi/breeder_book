@@ -71,73 +71,276 @@ class BirdAvatar extends StatelessWidget {
   }
 }
 
-Future<String?> pickDateIso(BuildContext context, {String? initial}) async {
+/// Shared modal bottom sheet used for every popup in the app (no dialogs).
+/// Lifts above the keyboard and scrolls if the content is tall.
+Future<T?> showAppSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: builder(ctx),
+        ),
+      ),
+    ),
+  );
+}
+
+/// One row in [showOptionSheet].
+class SheetOption<T> {
+  final T value;
+  final String label;
+  final IconData? icon;
+  final bool destructive;
+
+  const SheetOption({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.destructive = false,
+  });
+}
+
+/// Replaces popup / dropdown menus: a list of choices in a bottom sheet.
+/// Returns the tapped value, or null if dismissed. [selected] gets a check mark.
+Future<T?> showOptionSheet<T>(
+  BuildContext context, {
+  String? title,
+  required List<SheetOption<T>> options,
+  T? selected,
+}) {
+  return showAppSheet<T>(
+    context,
+    builder: (ctx) {
+      final scheme = Theme.of(ctx).colorScheme;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null) ...[
+            _SheetTitle(title),
+            const SizedBox(height: 8),
+          ],
+          for (final o in options)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: o.icon == null
+                  ? null
+                  : Icon(o.icon, color: o.destructive ? scheme.error : null),
+              title: Text(
+                o.label,
+                style: o.destructive ? TextStyle(color: scheme.error) : null,
+              ),
+              trailing: o.value == selected
+                  ? Icon(Icons.check, color: scheme.primary)
+                  : null,
+              onTap: () => Navigator.pop(ctx, o.value),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _SheetTitle extends StatelessWidget {
+  final String text;
+
+  const _SheetTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        style: Theme.of(context)
+            .textTheme
+            .titleLarge
+            ?.copyWith(fontWeight: FontWeight.w700),
+      );
+}
+
+/// Cancel (outlined) + primary (filled) buttons side by side.
+class _SheetButtons extends StatelessWidget {
+  final String okText;
+  final VoidCallback onOk;
+  final VoidCallback? onCancel;
+
+  const _SheetButtons({
+    required this.okText,
+    required this.onOk,
+    this.onCancel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        if (onCancel != null) ...[
+          Expanded(
+            child: OutlinedButton(
+              onPressed: onCancel,
+              child: const Text('Cancel'),
+            ),
+          ),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: FilledButton(onPressed: onOk, child: Text(okText)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Date chosen in a bottom sheet calendar. Returns ISO `yyyy-MM-dd` or null.
+Future<String?> pickDateIso(BuildContext context, {String? initial}) {
   final first = DateTime(1990);
   final last = DateTime.now().add(const Duration(days: 365));
   var init = parseIso(initial) ?? DateTime.now();
   if (init.isBefore(first)) init = first;
   if (init.isAfter(last)) init = last;
-  final d = await showDatePicker(
-    context: context,
-    initialDate: init,
-    firstDate: first,
-    lastDate: last,
+  return showAppSheet<String>(
+    context,
+    builder: (_) => _DateSheet(initial: init, first: first, last: last),
   );
-  return d == null ? null : toIso(d);
 }
 
+class _DateSheet extends StatefulWidget {
+  final DateTime initial;
+  final DateTime first;
+  final DateTime last;
+
+  const _DateSheet({
+    required this.initial,
+    required this.first,
+    required this.last,
+  });
+
+  @override
+  State<_DateSheet> createState() => _DateSheetState();
+}
+
+class _DateSheetState extends State<_DateSheet> {
+  late DateTime _picked = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SheetTitle('Select date'),
+        const SizedBox(height: 4),
+        CalendarDatePicker(
+          initialDate: widget.initial,
+          firstDate: widget.first,
+          lastDate: widget.last,
+          onDateChanged: (d) => _picked = d,
+        ),
+        const SizedBox(height: 8),
+        _SheetButtons(
+          okText: 'OK',
+          onCancel: () => Navigator.pop(context),
+          onOk: () => Navigator.pop(context, toIso(_picked)),
+        ),
+      ],
+    );
+  }
+}
+
+/// One text field in a bottom sheet. Returns the trimmed text (null if empty/cancelled).
 Future<String?> promptText(
   BuildContext context, {
   required String title,
   String? label,
   String? initial,
 }) async {
-  final controller = TextEditingController(text: initial);
-  final result = await showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(labelText: label),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-          child: const Text('OK'),
-        ),
-      ],
-    ),
+  final result = await showAppSheet<String>(
+    context,
+    builder: (_) => _PromptSheet(title: title, label: label, initial: initial),
   );
   if (result == null || result.isEmpty) return null;
   return result;
 }
 
+/// Owns its controller so it is not disposed while the sheet animates out.
+class _PromptSheet extends StatefulWidget {
+  final String title;
+  final String? label;
+  final String? initial;
+
+  const _PromptSheet({required this.title, this.label, this.initial});
+
+  @override
+  State<_PromptSheet> createState() => _PromptSheetState();
+}
+
+class _PromptSheetState extends State<_PromptSheet> {
+  late final TextEditingController _ctrl =
+      TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.pop(context, _ctrl.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SheetTitle(widget.title),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _ctrl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          decoration: InputDecoration(labelText: widget.label),
+        ),
+        const SizedBox(height: 20),
+        _SheetButtons(
+          okText: 'OK',
+          onCancel: () => Navigator.pop(context),
+          onOk: _submit,
+        ),
+      ],
+    );
+  }
+}
+
+/// Yes/no question in a bottom sheet. Dismissing it counts as "no".
 Future<bool> confirm(
   BuildContext context, {
   required String title,
   required String message,
   String okText = 'OK',
 }) async {
-  final result = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(okText),
+  final result = await showAppSheet<bool>(
+    context,
+    builder: (ctx) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SheetTitle(title),
+        const SizedBox(height: 10),
+        Text(message, style: Theme.of(ctx).textTheme.bodyLarge),
+        const SizedBox(height: 20),
+        _SheetButtons(
+          okText: okText,
+          onCancel: () => Navigator.pop(ctx, false),
+          onOk: () => Navigator.pop(ctx, true),
         ),
       ],
     ),
@@ -145,26 +348,49 @@ Future<bool> confirm(
   return result ?? false;
 }
 
-/// Asks for a species name + incubation days. Returns the new species id
-/// (or null if cancelled).
-Future<int?> addSpeciesDialog(BuildContext context, Repo repo) async {
-  final result = await showDialog<({String name, int days})>(
-    context: context,
-    builder: (ctx) => const _NewSpeciesDialog(),
+/// Message with a single OK button, in a bottom sheet.
+Future<void> showInfoSheet(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String okText = 'OK',
+}) {
+  return showAppSheet<void>(
+    context,
+    builder: (ctx) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SheetTitle(title),
+        const SizedBox(height: 10),
+        Text(message, style: Theme.of(ctx).textTheme.bodyLarge),
+        const SizedBox(height: 20),
+        _SheetButtons(okText: okText, onOk: () => Navigator.pop(ctx)),
+      ],
+    ),
+  );
+}
+
+/// Asks for a species name + incubation days in a bottom sheet. Returns the
+/// new species id (or null if cancelled).
+Future<int?> addSpeciesSheet(BuildContext context, Repo repo) async {
+  final result = await showAppSheet<({String name, int days})>(
+    context,
+    builder: (_) => const _NewSpeciesSheet(),
   );
   if (result == null || result.name.isEmpty) return null;
   return repo.addSpecies(result.name, result.days);
 }
 
-/// Owns text controllers so they are not disposed while the route animates out.
-class _NewSpeciesDialog extends StatefulWidget {
-  const _NewSpeciesDialog();
+/// Owns text controllers so they are not disposed while the sheet animates out.
+class _NewSpeciesSheet extends StatefulWidget {
+  const _NewSpeciesSheet();
 
   @override
-  State<_NewSpeciesDialog> createState() => _NewSpeciesDialogState();
+  State<_NewSpeciesSheet> createState() => _NewSpeciesSheetState();
 }
 
-class _NewSpeciesDialogState extends State<_NewSpeciesDialog> {
+class _NewSpeciesSheetState extends State<_NewSpeciesSheet> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _daysCtrl;
 
@@ -190,47 +416,41 @@ class _NewSpeciesDialogState extends State<_NewSpeciesDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('New species'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nameCtrl,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Species name',
-                border: OutlineInputBorder(),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _daysCtrl,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: const InputDecoration(
-                labelText: 'Incubation days',
-                helperText: 'Used to show the expected hatch date',
-                border: OutlineInputBorder(),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              ),
-            ),
-          ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SheetTitle('New species'),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _nameCtrl,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          textInputAction: TextInputAction.next,
+          decoration: const InputDecoration(
+            labelText: 'Species name',
+            border: OutlineInputBorder(),
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+          ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _daysCtrl,
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          decoration: const InputDecoration(
+            labelText: 'Incubation days',
+            helperText: 'Used to show the expected hatch date',
+            border: OutlineInputBorder(),
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+          ),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Add'),
+        const SizedBox(height: 20),
+        _SheetButtons(
+          okText: 'Add',
+          onCancel: () => Navigator.pop(context),
+          onOk: _submit,
         ),
       ],
     );

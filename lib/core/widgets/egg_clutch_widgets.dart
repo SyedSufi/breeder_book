@@ -181,16 +181,24 @@ class ClutchRoundCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
-              PopupMenuButton<String>(
-                onSelected: (v) {
+              IconButton(
+                tooltip: 'Round options',
+                icon: const Icon(Icons.more_vert),
+                onPressed: () async {
+                  final v = await showOptionSheet<String>(
+                    context,
+                    title: 'Round $roundNumber',
+                    options: const [
+                      SheetOption<String>(
+                        value: 'delete',
+                        label: 'Delete round',
+                        icon: Icons.delete_outline,
+                        destructive: true,
+                      ),
+                    ],
+                  );
                   if (v == 'delete') onDeleteRound();
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Text('Delete round'),
-                  ),
-                ],
               ),
             ],
           ),

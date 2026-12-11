@@ -40,21 +40,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         // Back to wherever the login screen was opened from.
         Navigator.of(context).popUntil((r) => r.isFirst);
       } else {
-        await showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('Check your email'),
-            content: Text(
-              'We sent a confirmation link to ${_email.text.trim()}. '
+        await showInfoSheet(
+          context,
+          title: 'Check your email',
+          message: 'We sent a confirmation link to ${_email.text.trim()}. '
               'Open it, then sign in.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
         );
         if (mounted) Navigator.of(context).pop();
       }
