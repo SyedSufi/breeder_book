@@ -470,9 +470,24 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                 children: [
                   FilledButton(
                     onPressed: (_saving || _loading) ? null : _save,
-                    child: Text(_saveFailed
-                        ? 'Retry Save'
-                        : widget.saveLabel ?? 'Save Bird'),
+                    child: _saving
+                        ? const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 16,
+                                height: 16,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                              SizedBox(width: 10),
+                              Text('Saving bird...'),
+                            ],
+                          )
+                        : Text(_saveFailed
+                            ? 'Retry Save'
+                            : widget.saveLabel ?? 'Save Bird'),
                   ),
                   TextButton(
                     onPressed: _saveFailed

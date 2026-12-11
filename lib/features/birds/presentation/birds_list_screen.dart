@@ -37,9 +37,13 @@ class _BirdsListScreenState extends ConsumerState<BirdsListScreen> {
       ref.read(birdsFilterProvider.notifier).state = f;
 
   Future<void> _addBird() async {
-    await Navigator.of(context).push(
+    final id = await Navigator.of(context).push<int>(
       AppMotion.fadeRoute<int>(const BirdFormScreen()),
     );
+    invalidateBirdCaches(ref);
+    if (id == null || !mounted) return;
+    await Navigator.of(context).push(AppMotion.fadeRoute<void>(
+        BirdDetailScreen(birdId: id, justSaved: true)));
     invalidateBirdCaches(ref);
   }
 

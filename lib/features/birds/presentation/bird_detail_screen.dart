@@ -21,7 +21,11 @@ import 'pedigree_tree.dart';
 class BirdDetailScreen extends ConsumerWidget {
   final int birdId;
 
-  const BirdDetailScreen({super.key, required this.birdId});
+  /// Shows the "Bird saved on this device." banner (right after Add Bird).
+  final bool justSaved;
+
+  const BirdDetailScreen(
+      {super.key, required this.birdId, this.justSaved = false});
 
   Widget _shell(BuildContext context, Widget body) => Scaffold(
         body: SafeArea(
@@ -64,6 +68,7 @@ class BirdDetailScreen extends ConsumerWidget {
         final children = asyncChildren.valueOrNull ?? const <Bird>[];
         return _DetailBody(
           bird: b,
+          justSaved: justSaved,
           children: children,
           father: tree?.father,
           mother: tree?.mother,
@@ -76,6 +81,7 @@ class BirdDetailScreen extends ConsumerWidget {
 
 class _DetailBody extends ConsumerWidget {
   final Bird bird;
+  final bool justSaved;
   final List<Bird> children;
   final PedNode? father;
   final PedNode? mother;
@@ -83,6 +89,7 @@ class _DetailBody extends ConsumerWidget {
 
   const _DetailBody({
     required this.bird,
+    required this.justSaved,
     required this.children,
     required this.father,
     required this.mother,
@@ -131,6 +138,11 @@ class _DetailBody extends ConsumerWidget {
     final age = ageLabel(b.hatchDate);
 
     final items = <Widget>[
+      if (justSaved)
+        const AppNotice(
+          icon: LucideIcons.circleCheck,
+          message: 'Bird saved on this device.',
+        ),
       _Photo(bird: b),
       Row(
         crossAxisAlignment: CrossAxisAlignment.center,
