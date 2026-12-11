@@ -5,7 +5,7 @@ import 'core/constants.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_pref.dart';
 import 'features/backup/presentation/auto_backup_host.dart';
-import 'features/shell/home_screen.dart';
+import 'features/shell/startup_gate.dart';
 
 class BreederApp extends ConsumerWidget {
   const BreederApp({super.key});
@@ -19,7 +19,7 @@ class BreederApp extends ConsumerWidget {
       darkTheme: buildAppDarkTheme(),
       themeMode: ref.watch(themeModeProvider),
       builder: (context, child) => AutoBackupHost(child: child!),
-      home: const HomeScreen(),
+      home: const StartupGate(),
     );
   }
 }

@@ -8,7 +8,6 @@ import '../services/photo_store.dart';
 import '../theme/app_theme.dart';
 import '../theme/lucide_icons.dart';
 import '../utils.dart';
-import 'app_chrome.dart';
 
 Color genderColor(String gender) {
   switch (gender) {
@@ -526,118 +525,6 @@ class _NewSpeciesSheetState extends State<_NewSpeciesSheet> {
           onOk: _submit,
         ),
       ],
-    );
-  }
-}
-
-/// Bottom sheet to pick an existing bird. [genders] limits the list
-/// (e.g. ['male', 'unknown'] when choosing a father).
-Future<Bird?> pickBird(
-  BuildContext context, {
-  required Repo repo,
-  required String title,
-  List<String>? genders,
-  int? excludeId,
-}) {
-  return showModalBottomSheet<Bird>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => _BirdPickerSheet(
-      repo: repo,
-      title: title,
-      genders: genders,
-      excludeId: excludeId,
-    ),
-  );
-}
-
-class _BirdPickerSheet extends StatefulWidget {
-  final Repo repo;
-  final String title;
-  final List<String>? genders;
-  final int? excludeId;
-
-  const _BirdPickerSheet({
-    required this.repo,
-    required this.title,
-    this.genders,
-    this.excludeId,
-  });
-
-  @override
-  State<_BirdPickerSheet> createState() => _BirdPickerSheetState();
-}
-
-class _BirdPickerSheetState extends State<_BirdPickerSheet> {
-  String _query = '';
-  late Future<List<Bird>> _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = _fetch();
-  }
-
-  Future<List<Bird>> _fetch() => widget.repo.birds(
-        query: _query,
-        genders: widget.genders,
-        excludeId: widget.excludeId,
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final height = MediaQuery.of(context).size.height * 0.75;
-    return Padding(
-      padding:
-          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: SizedBox(
-        height: height,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Text(widget.title,
-                  style: Theme.of(context).textTheme.titleMedium),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: AppSearchField(
-                hintText: 'Search ...',
-                onChanged: (v) => setState(() {
-                  _query = v;
-                  _future = _fetch();
-                }),
-              ),
-            ),
-            Expanded(
-              child: FutureBuilder<List<Bird>>(
-                future: _future,
-                builder: (context, snap) {
-                  if (!snap.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final list = snap.data!;
-                  if (list.isEmpty) {
-                    return const Center(child: Text('No matching birds'));
-                  }
-                  return ListView.builder(
-                    itemCount: list.length,
-                    itemBuilder: (context, i) {
-                      final b = list[i];
-                      return ListTile(
-                        leading: BirdAvatar(bird: b),
-                        title: Text(b.label),
-                        subtitle: Text(birdSubtitle(b)),
-                        onTap: () => Navigator.pop(context, b),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
