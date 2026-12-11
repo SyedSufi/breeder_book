@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/providers.dart';
+import '../../core/theme/lucide_icons.dart';
+import '../../core/widgets/app_chrome.dart';
 import '../backup/presentation/settings_screen.dart';
 import '../birds/presentation/birds_list_screen.dart';
 import '../pairs/presentation/pairs_screen.dart';
-import 'floating_pill_nav.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  int _index = 0;
 
   // Each tab is rebuilt when selected, so lists always show fresh data.
   Widget _tab(int i) {
@@ -28,38 +24,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-
+  Widget build(BuildContext context, WidgetRef ref) {
+    final index = ref.watch(homeTabProvider);
     return Scaffold(
-      extendBody: true,
-      body: _tab(_index),
-      bottomNavigationBar: SafeArea(
-        minimum: EdgeInsets.only(bottom: 8 + bottomInset * 0.15),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
-          child: FloatingPillNav(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            destinations: const [
-              FloatingPillDestination(
-                icon: Icons.pets_outlined,
-                selectedIcon: Icons.pets,
-                label: 'Birds',
-              ),
-              FloatingPillDestination(
-                icon: Icons.favorite_outline,
-                selectedIcon: Icons.favorite,
-                label: 'Pairs',
-              ),
-              FloatingPillDestination(
-                icon: Icons.settings_outlined,
-                selectedIcon: Icons.settings,
-                label: 'Backup',
-              ),
-            ],
-          ),
-        ),
+      body: _tab(index),
+      bottomNavigationBar: AppBottomNav(
+        selectedIndex: index,
+        onSelected: (i) => ref.read(homeTabProvider.notifier).state = i,
+        destinations: const [
+          AppNavDestination(icon: LucideIcons.bird, label: 'Birds'),
+          AppNavDestination(icon: LucideIcons.heart, label: 'Pairs'),
+          AppNavDestination(icon: LucideIcons.databaseBackup, label: 'Backup'),
+        ],
       ),
     );
   }

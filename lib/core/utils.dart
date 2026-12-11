@@ -77,3 +77,23 @@ bool isValidEmail(String s) => _emailRe.hasMatch(s.trim());
 
 /// Minimum length only; Supabase enforces its own policy server-side.
 const int kMinPasswordLength = 8;
+
+/// Age as written in the design: "20 d", "9 mo 4 d", "1 yr 2 mo".
+/// Empty if the hatch date is unknown or in the future.
+String ageLabel(String? hatchIso, {DateTime? now}) {
+  final h = parseIso(hatchIso);
+  if (h == null) return '';
+  final n = now ?? DateTime.now();
+  if (n.isBefore(h)) return '';
+  var months = (n.year - h.year) * 12 + (n.month - h.month);
+  if (n.day < h.day) months -= 1;
+  if (months >= 12) {
+    final y = months ~/ 12;
+    final r = months % 12;
+    return r == 0 ? '$y yr' : '$y yr $r mo';
+  }
+  final afterMonths = DateTime(h.year, h.month + months, h.day);
+  final days = n.difference(afterMonths).inDays;
+  if (months >= 1) return days == 0 ? '$months mo' : '$months mo $days d';
+  return '${n.difference(h).inDays} d';
+}

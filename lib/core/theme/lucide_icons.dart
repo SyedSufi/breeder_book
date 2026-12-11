@@ -76,4 +76,9 @@ abstract final class LucideIcons {
   static const IconData rotateCcw = IconData(0xe148, fontFamily: 'Lucide');
   static const IconData paintbrush = IconData(0xe2e7, fontFamily: 'Lucide');
   static const IconData sparkles = IconData(0xe412, fontFamily: 'Lucide');
+  static const IconData circle = IconData(0xe076, fontFamily: 'Lucide');
+  static const IconData searchX = IconData(0xe4ad, fontFamily: 'Lucide');
+  static const IconData funnelX = IconData(0xe3b5, fontFamily: 'Lucide');
+  static const IconData squarePen = IconData(0xe172, fontFamily: 'Lucide');
+  static const IconData layers = IconData(0xe529, fontFamily: 'Lucide');
 }

@@ -124,8 +124,10 @@ class Repo {
     String? query,
     String? status,
     List<String>? genders,
+    int? speciesId,
     int? excludeId,
-    String sort = 'newest',
+    String sort = 'recent',
+    bool descending = true,
   }) async {
     final db = await _db;
     final where = <String>[];
@@ -146,6 +148,10 @@ class Repo {
       where.add('b.gender IN (${List.filled(genders.length, '?').join(',')})');
       args.addAll(genders);
     }
+    if (speciesId != null) {
+      where.add('b.species_id = ?');
+      args.add(speciesId);
+    }
     if (excludeId != null) {
       where.add('b.id != ?');
       args.add(excludeId);
@@ -153,22 +159,28 @@ class Repo {
 
     final sql = '$_birdSelect'
         '${where.isEmpty ? '' : ' WHERE ${where.join(' AND ')}'}'
-        ' ORDER BY ${_birdOrder(sort)}';
+        ' ORDER BY ${_birdOrder(sort, descending)}';
     final rows = await db.rawQuery(sql, args);
     return rows.map(Bird.fromMap).toList();
   }
 
-  /// Whitelisted ORDER BY (never interpolate user text). Age = oldest first;
-  /// birds without a hatch date go last.
-  static String _birdOrder(String sort) {
+  /// Whitelisted ORDER BY (never interpolate user text). Birds without a
+  /// value (hatch date, ring year) always go last, whatever the direction.
+  static String _birdOrder(String sort, bool descending) {
+    final dir = descending ? 'DESC' : 'ASC';
     switch (sort) {
       case 'ring':
-        return 'b.ring_no COLLATE NOCASE ASC, b.id DESC';
+        return 'b.ring_no COLLATE NOCASE $dir, b.id DESC';
+      case 'ring_year':
+        return '(b.ring_year IS NULL) ASC, b.ring_year $dir, b.id DESC';
       case 'age':
+        // Hatch date: ascending = oldest bird first.
         return "(b.hatch_date IS NULL OR b.hatch_date = '') ASC, "
-            'b.hatch_date ASC, b.id DESC';
-      default:
-        return 'b.id DESC';
+            'b.hatch_date $dir, b.id DESC';
+      case 'species':
+        return 's.name COLLATE NOCASE $dir, b.ring_no COLLATE NOCASE ASC';
+      default: // recent
+        return 'b.id $dir';
     }
   }
 

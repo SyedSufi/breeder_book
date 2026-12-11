@@ -46,4 +46,14 @@ void main() {
     expect(themeModeFromName(null), ThemeMode.system);
     expect(themeModeFromName('purple'), ThemeMode.system);
   });
+
+  test('ageLabel matches the design wording', () {
+    final now = DateTime(2026, 10, 16);
+    expect(ageLabel('2026-10-01', now: now), '15 d');
+    expect(ageLabel('2026-01-12', now: now), '9 mo 4 d');
+    expect(ageLabel('2026-03-16', now: now), '7 mo');
+    expect(ageLabel('2025-08-16', now: now), '1 yr 2 mo');
+    expect(ageLabel('2024-10-16', now: now), '2 yr');
+    expect(ageLabel(null, now: now), '');
+  });
 }

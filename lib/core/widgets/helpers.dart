@@ -6,6 +6,7 @@ import '../db/repository.dart';
 import '../models/models.dart';
 import '../services/photo_store.dart';
 import '../theme/app_theme.dart';
+import '../theme/lucide_icons.dart';
 import '../utils.dart';
 import 'app_chrome.dart';
 
@@ -46,6 +47,41 @@ void snack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Rounded-square bird photo (64 px in list rows); pale tile with the bird
+/// mark when there is no photo.
+class BirdPhoto extends StatelessWidget {
+  final Bird bird;
+  final double size;
+
+  const BirdPhoto({super.key, required this.bird, this.size = 64});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final radius = BorderRadius.circular(AppRadii.md);
+    if (PhotoStore.exists(bird.photoFile)) {
+      return ClipRRect(
+        borderRadius: radius,
+        child: Image.file(
+          File(PhotoStore.pathOf(bird.photoFile!)),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: radius,
+      ),
+      child: Icon(LucideIcons.bird, size: size * 0.5, color: scheme.primary),
+    );
+  }
 }
 
 class BirdAvatar extends StatelessWidget {
