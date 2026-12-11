@@ -3,14 +3,17 @@ import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
 
-/// Corner radii — Organic Biophilic (16–24px).
+/// Corner radii from the Figma design: buttons, fields and cards use 12,
+/// chips and nav indicators are fully round, sheets are 24.
 abstract final class AppRadii {
-  static const double sm = 12;
-  static const double md = 16;
-  static const double lg = 20;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 12;
   static const double xl = 24;
-  static const double pill = 28;
+  static const double pill = 99;
 }
+
+const String kFontFamily = 'Inter';
 
 /// Natural shadow tokens from MASTER.md.
 abstract final class AppShadows {
@@ -46,74 +49,57 @@ ThemeData buildAppDarkTheme() =>
 
 ThemeData _build(ColorScheme scheme, Brightness brightness) {
   final isDark = brightness == Brightness.dark;
-  final scaffoldBg =
-      isDark ? AppColors.darkBackground : AppColors.background;
+  final scaffoldBg = isDark ? AppColors.darkBackground : AppColors.background;
   final border = isDark ? AppColors.darkBorder : AppColors.border;
-  final muted = isDark ? AppColors.darkMuted : AppColors.muted;
+  final pale = isDark ? AppColors.darkMuted : AppColors.muted;
 
   final base = ThemeData(
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
+    fontFamily: kFontFamily,
     scaffoldBackgroundColor: scaffoldBg,
     canvasColor: scaffoldBg,
     dividerColor: border,
   );
 
-  // Calm hierarchy approximating Lora (titles) + Raleway (body) weights
-  // without adding google_fonts (ask owner before new deps).
-  final textTheme = base.textTheme
-      .copyWith(
-        headlineLarge: base.textTheme.headlineLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.4,
-          color: scheme.onSurface,
-        ),
-        headlineMedium: base.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
-          color: scheme.onSurface,
-        ),
-        headlineSmall: base.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-          color: scheme.onSurface,
-        ),
-        titleLarge: base.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-          color: scheme.onSurface,
-        ),
-        titleMedium: base.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
-        titleSmall: base.textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
-        bodyLarge: base.textTheme.bodyLarge?.copyWith(
-          fontWeight: FontWeight.w400,
-          height: 1.45,
-          color: scheme.onSurface,
-        ),
-        bodyMedium: base.textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w400,
-          height: 1.45,
-          color: scheme.onSurface,
-        ),
-        bodySmall: base.textTheme.bodySmall?.copyWith(
-          fontWeight: FontWeight.w400,
-          color: scheme.onSurfaceVariant,
-        ),
-        labelLarge: base.textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-      )
-      .apply(
-        bodyColor: scheme.onSurface,
-        displayColor: scheme.onSurface,
+  TextStyle t(double size, FontWeight w,
+          {double? height, Color? color, double? letterSpacing}) =>
+      TextStyle(
+        fontFamily: kFontFamily,
+        fontSize: size,
+        fontWeight: w,
+        height: height,
+        color: color ?? scheme.onSurface,
+        letterSpacing: letterSpacing,
       );
+
+  // Sizes and weights read from the Figma frames (Inter 10-22).
+  final textTheme = base.textTheme.copyWith(
+    headlineLarge: t(28, FontWeight.w700, height: 1.2),
+    headlineMedium: t(24, FontWeight.w700, height: 1.2),
+    headlineSmall: t(22, FontWeight.w700, height: 1.25),
+    titleLarge: t(22, FontWeight.w700, height: 1.2),
+    titleMedium: t(16, FontWeight.w600, height: 1.3),
+    titleSmall: t(14, FontWeight.w600, height: 1.3),
+    bodyLarge: t(14, FontWeight.w400, height: 1.5),
+    bodyMedium: t(14, FontWeight.w400, height: 1.5),
+    bodySmall:
+        t(12, FontWeight.w400, height: 1.5, color: scheme.onSurfaceVariant),
+    labelLarge: t(14, FontWeight.w600),
+    labelMedium: t(12, FontWeight.w600),
+    labelSmall: t(10, FontWeight.w700),
+  );
+
+  final fieldBorder = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(AppRadii.md),
+    borderSide: BorderSide(color: border),
+  );
+  final buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(AppRadii.md),
+  );
+  final buttonText =
+      t(14, FontWeight.w600, color: Colors.transparent).copyWith(color: null);
 
   return base.copyWith(
     textTheme: textTheme,
@@ -127,52 +113,44 @@ ThemeData _build(ColorScheme scheme, Brightness brightness) {
       systemOverlayStyle:
           (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
               .copyWith(statusBarColor: Colors.transparent),
-      titleTextStyle: textTheme.titleLarge?.copyWith(fontSize: 22),
+      titleTextStyle: textTheme.titleLarge,
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.transparent,
+      backgroundColor: scheme.surface,
       elevation: 0,
-      height: 68,
-      indicatorColor: scheme.primaryContainer,
+      height: 80,
+      indicatorColor: pale,
       indicatorShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final selected = states.contains(WidgetState.selected);
-        return TextStyle(
-          fontSize: 12,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          color: selected ? scheme.primary : scheme.onSurfaceVariant,
-        );
-      }),
-      iconTheme: WidgetStateProperty.resolveWith((states) {
-        final selected = states.contains(WidgetState.selected);
-        return IconThemeData(
-          size: 24,
-          color: selected ? scheme.primary : scheme.onSurfaceVariant,
+        return t(
+          12,
+          selected ? FontWeight.w700 : FontWeight.w400,
+          color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
         );
       }),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      // Same brand green as the active pill in nav / filters (follows the theme).
       backgroundColor: scheme.primary,
       foregroundColor: scheme.onPrimary,
-      elevation: 3,
-      focusElevation: 4,
-      highlightElevation: 2,
+      elevation: 2,
+      focusElevation: 3,
+      highlightElevation: 1,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
+        borderRadius: BorderRadius.circular(AppRadii.md),
       ),
-      extendedPadding: const EdgeInsets.symmetric(horizontal: 20),
+      extendedPadding: const EdgeInsets.symmetric(horizontal: 16),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
+        minimumSize: const Size(64, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        textStyle: buttonText,
+        shape: buttonShape,
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -180,40 +158,50 @@ ThemeData _build(ColorScheme scheme, Brightness brightness) {
         backgroundColor: scheme.primary,
         foregroundColor: scheme.onPrimary,
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
+        minimumSize: const Size(64, 48),
+        textStyle: buttonText,
+        shape: buttonShape,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: scheme.primary,
-        side: BorderSide(color: scheme.primary, width: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
-        ),
+        minimumSize: const Size(64, 48),
+        side: BorderSide(color: border),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        textStyle: buttonText,
+        shape: buttonShape,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: scheme.primary),
+      style: TextButton.styleFrom(
+        foregroundColor: scheme.primary,
+        minimumSize: const Size(48, 48),
+        textStyle: buttonText,
+        shape: buttonShape,
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: BorderSide(color: border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: BorderSide(color: border),
-      ),
+      border: fieldBorder,
+      enabledBorder: fieldBorder,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: BorderSide(color: scheme.primary, width: 2),
+        borderSide: BorderSide(color: scheme.primary, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: BorderSide(color: scheme.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: BorderSide(color: scheme.error, width: 1.5),
+      ),
+      hintStyle: t(14, FontWeight.w400, color: scheme.onSurfaceVariant),
+      labelStyle: t(14, FontWeight.w400, color: scheme.onSurfaceVariant),
+      errorStyle: t(12, FontWeight.w400, color: scheme.error),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
     ),
     cardTheme: CardThemeData(
       color: scheme.surface,
@@ -225,21 +213,21 @@ ThemeData _build(ColorScheme scheme, Brightness brightness) {
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: muted,
-      selectedColor: scheme.secondaryContainer,
-      checkmarkColor: scheme.onSecondaryContainer,
-      labelStyle: TextStyle(color: scheme.onSurface, fontSize: 13),
-      secondaryLabelStyle: TextStyle(color: scheme.onSecondaryContainer),
-      side: BorderSide(color: border),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-      ),
+      backgroundColor: pale,
+      selectedColor: pale,
+      checkmarkColor: scheme.onPrimaryContainer,
+      labelStyle: t(12, FontWeight.w600, color: scheme.onPrimaryContainer),
+      secondaryLabelStyle:
+          t(12, FontWeight.w600, color: scheme.onPrimaryContainer),
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: 4),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: scheme.inverseSurface,
-      contentTextStyle: TextStyle(color: scheme.onInverseSurface),
+      contentTextStyle:
+          t(14, FontWeight.w400, color: scheme.onInverseSurface, height: 1.4),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.md),
       ),
@@ -252,6 +240,7 @@ ThemeData _build(ColorScheme scheme, Brightness brightness) {
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: scheme.surface,
+      surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
       ),
@@ -263,6 +252,9 @@ ThemeData _build(ColorScheme scheme, Brightness brightness) {
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       iconColor: scheme.primary,
+      titleTextStyle: t(14, FontWeight.w600),
+      subtitleTextStyle:
+          t(12, FontWeight.w400, color: scheme.onSurfaceVariant, height: 1.4),
     ),
     dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),

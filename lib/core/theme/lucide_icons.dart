@@ -27,7 +27,8 @@ abstract final class LucideIcons {
   static const IconData cloudUpload = IconData(0xe091, fontFamily: 'Lucide');
   static const IconData cloudDownload = IconData(0xe089, fontFamily: 'Lucide');
   static const IconData user = IconData(0xe19f, fontFamily: 'Lucide');
-  static const IconData slidersHorizontal = IconData(0xe29a, fontFamily: 'Lucide');
+  static const IconData slidersHorizontal =
+      IconData(0xe29a, fontFamily: 'Lucide');
   static const IconData listFilter = IconData(0xe460, fontFamily: 'Lucide');
   static const IconData arrowUpDown = IconData(0xe37d, fontFamily: 'Lucide');
   static const IconData egg = IconData(0xe25d, fontFamily: 'Lucide');
@@ -42,7 +43,8 @@ abstract final class LucideIcons {
   static const IconData upload = IconData(0xe19e, fontFamily: 'Lucide');
   static const IconData share2 = IconData(0xe156, fontFamily: 'Lucide');
   static const IconData logOut = IconData(0xe10e, fontFamily: 'Lucide');
-  static const IconData ellipsisVertical = IconData(0xe0b7, fontFamily: 'Lucide');
+  static const IconData ellipsisVertical =
+      IconData(0xe0b7, fontFamily: 'Lucide');
   static const IconData venus = IconData(0xe645, fontFamily: 'Lucide');
   static const IconData mars = IconData(0xe641, fontFamily: 'Lucide');
   static const IconData house = IconData(0xe0f5, fontFamily: 'Lucide');
