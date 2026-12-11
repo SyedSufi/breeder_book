@@ -153,14 +153,11 @@ class _ExpandedSpecies extends ConsumerWidget {
     }
 
     Future<void> editIncubation() async {
-      final value = await promptText(
+      final days = await showAppSheet<int>(
         context,
-        title: 'Incubation days for ${s.name}',
-        label: 'Days',
-        initial: s.incubationDays.toString(),
+        builder: (_) => _IncubationSheet(species: s),
       );
-      final days = int.tryParse(value ?? '');
-      if (days == null || days < 5 || days > 60) return;
+      if (days == null) return;
       await repo.updateSpecies(s.id!, s.name, days);
       invalidateSpeciesCaches(ref);
     }
@@ -263,6 +260,84 @@ class _ExpandedSpecies extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// "Edit Incubation": validated days field + note about existing eggs.
+class _IncubationSheet extends StatefulWidget {
+  final Species species;
+
+  const _IncubationSheet({required this.species});
+
+  @override
+  State<_IncubationSheet> createState() => _IncubationSheetState();
+}
+
+class _IncubationSheetState extends State<_IncubationSheet> {
+  late final TextEditingController _ctrl;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: '${widget.species.incubationDays}');
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final days = int.tryParse(_ctrl.text.trim());
+    if (days == null || days < 5 || days > 60) {
+      setState(() => _error = 'Enter a whole number from 5 to 60');
+      return;
+    }
+    Navigator.pop(context, days);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Edit Incubation', style: text.titleLarge),
+        const SizedBox(height: 4),
+        Text(widget.species.name,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _ctrl,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: 'Incubation days *',
+            helperText:
+                'Positive whole number of days. Controls computed expected hatch dates.',
+            errorText: _error,
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+          ),
+          onSubmitted: (_) => _save(),
+        ),
+        const SizedBox(height: 12),
+        const AppNotice(
+          warning: true,
+          message:
+              'Expected hatch dates are calculated from this value, so existing eggs of this species will show updated dates.',
+        ),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _save, child: const Text('Save Days')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+      ],
     );
   }
 }

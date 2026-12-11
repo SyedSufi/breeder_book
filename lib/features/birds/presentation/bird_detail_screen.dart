@@ -197,8 +197,14 @@ class _DetailBody extends ConsumerWidget {
       ),
       Text('Offspring', style: text.titleMedium),
       if (children.isEmpty)
-        Text('No offspring recorded from this bird yet.',
-            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+        const AppSurfaceCard(
+          child: EmptyState(
+            icon: LucideIcons.egg,
+            title: 'No offspring recorded',
+            message:
+                'Linked chicks will appear here after they are saved from a breeding egg.',
+          ),
+        ),
       for (final c in children)
         BirdRow(bird: c, onTap: () => _open(context, c.id!)),
       if ((b.notes ?? '').isNotEmpty)
