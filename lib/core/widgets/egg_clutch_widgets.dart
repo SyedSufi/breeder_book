@@ -1,201 +1,197 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
+import '../theme/app_theme.dart';
 import '../theme/lucide_icons.dart';
 import '../utils.dart';
 import 'helpers.dart';
 
-IconData eggStatusIcon(String status) {
+/// Egg status as written in the design ("laid" is shown as Unknown until the
+/// breeder checks fertility).
+String eggStatusLabel(String status) {
   switch (status) {
     case 'fertile':
-      return LucideIcons.circleCheck;
+      return 'Fertile';
     case 'infertile':
-      return LucideIcons.ban;
+      return 'Infertile';
     case 'failed':
-      return LucideIcons.circleX;
+      return 'Failed';
     case 'hatched':
-      return LucideIcons.baby;
+      return 'Hatched';
     default:
-      return LucideIcons.egg;
+      return 'Unknown';
   }
 }
 
-Color eggStatusColor(BuildContext context, String status) {
-  final scheme = Theme.of(context).colorScheme;
-  switch (status) {
-    case 'fertile':
-      return scheme.primary;
-    case 'infertile':
-      return scheme.onSurfaceVariant;
-    case 'failed':
-      return scheme.error;
-    case 'hatched':
-      return scheme.primary;
-    default:
-      return scheme.tertiary;
-  }
-}
+/// Small pill for an egg's status; fertile / hatched get a check mark.
+class EggStatusChip extends StatelessWidget {
+  final String status;
 
-class EggAction {
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback onTap;
-  final bool destructive;
+  const EggStatusChip({super.key, required this.status});
 
-  const EggAction({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.destructive = false,
-  });
-}
-
-/// Bottom sheet listing egg actions; [actions] built by the screen.
-Future<void> showEggActionsSheet(
-  BuildContext context, {
-  required int eggNumber,
-  required List<EggAction> actions,
-}) {
-  return showModalBottomSheet<void>(
-    context: context,
-    builder: (ctx) {
-      void run(VoidCallback action) {
-        Navigator.pop(ctx);
-        action();
-      }
-
-      return SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  'Egg $eggNumber',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              for (final a in actions)
-                ListTile(
-                  leading: Icon(
-                    a.icon,
-                    color: a.destructive ? Colors.red : null,
-                  ),
-                  title: Text(
-                    a.title,
-                    style: a.destructive
-                        ? const TextStyle(color: Colors.red)
-                        : null,
-                  ),
-                  subtitle: a.subtitle == null ? null : Text(a.subtitle!),
-                  onTap: () => run(a.onTap),
-                ),
-            ],
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final good = status == 'fertile' || status == 'hatched';
+    final bad = status == 'failed';
+    final bg = bad ? scheme.errorContainer : scheme.primaryContainer;
+    final ink = bad ? scheme.onErrorContainer : scheme.onPrimaryContainer;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (good) ...[
+            Icon(LucideIcons.check, size: 14, color: ink),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            eggStatusLabel(status),
+            style:
+                Theme.of(context).textTheme.labelMedium?.copyWith(color: ink),
           ),
-        ),
-      );
-    },
-  );
+        ],
+      ),
+    );
+  }
 }
 
-class EggListTile extends StatelessWidget {
+/// "Hatching soon" amber pill.
+class HatchingSoonChip extends StatelessWidget {
+  const HatchingSoonChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Text(
+        'Hatching soon',
+        style: Theme.of(context)
+            .textTheme
+            .labelMedium
+            ?.copyWith(color: scheme.onTertiaryContainer),
+      ),
+    );
+  }
+}
+
+/// One egg on the Round screen.
+class EggCard extends StatelessWidget {
   final int number;
   final Egg egg;
   final String? dueIso;
+  final String? chickLabel;
   final VoidCallback onTap;
+  final VoidCallback? onOpenChick;
 
-  const EggListTile({
+  const EggCard({
     super.key,
     required this.number,
     required this.egg,
     required this.onTap,
     this.dueIso,
+    this.chickLabel,
+    this.onOpenChick,
   });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final dueSoon = isDueSoon(dueIso);
-    final ink = eggStatusColor(context, egg.status);
-    final sub = [
-      'Laid ${showDate(egg.layDate)}',
-      cap(egg.status),
-      if (egg.status == 'hatched' && egg.hatchDate != null)
-        'on ${showDate(egg.hatchDate)}',
-      if (dueIso != null) 'due ${showDate(dueIso)}',
-      if (dueSoon) _dueLabel(daysUntil(dueIso)!),
+    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    final soon = isDueSoon(dueIso);
+    final days = daysUntil(dueIso);
+
+    final main = egg.status == 'hatched'
+        ? 'Laid ${showDate(egg.layDate)} · Hatched ${showDate(egg.hatchDate)}'
+        : dueIso != null
+            ? 'Laid ${showDate(egg.layDate)} · Expected ${shortDay(parseIso(dueIso)!)}'
+            : 'Laid ${showDate(egg.layDate)}';
+    final hint = [
+      if (dueIso != null && days != null)
+        days < 0
+            ? '${-days} days past expected hatch'
+            : days == 0
+                ? 'Expected to hatch today'
+                : '$days ${days == 1 ? 'day' : 'days'} to expected hatch',
+      if (egg.chickBirdId == null && egg.status != 'hatched') 'No chick linked',
     ].join(' · ');
-    return Material(
-      color: dueSoon ? scheme.tertiaryContainer : Colors.transparent,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
+
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Egg $number',
+              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(eggStatusIcon(egg.status), size: 20, color: ink),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Egg $number', style: text.titleSmall),
-                    const SizedBox(height: 2),
-                    Text(
-                      sub,
-                      style: text.bodySmall
-                          ?.copyWith(color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                egg.chickBirdId != null
-                    ? LucideIcons.bird
-                    : LucideIcons.ellipsisVertical,
-                size: 20,
-                color: scheme.onSurfaceVariant,
-              ),
+              EggStatusChip(status: egg.status),
+              const Spacer(),
+              if (soon && dueIso != null) const HatchingSoonChip(),
             ],
           ),
-        ),
+          const SizedBox(height: 12),
+          Text(main,
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+          if (hint.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(hint, style: muted),
+          ],
+          if (egg.chickBirdId != null) ...[
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: onOpenChick,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Linked chick', style: text.titleSmall),
+                        const SizedBox(height: 4),
+                        Text(chickLabel ?? 'Chick record', style: muted),
+                      ],
+                    ),
+                  ),
+                  Icon(LucideIcons.chevronRight,
+                      size: 20, color: scheme.onSurfaceVariant),
+                ],
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
 }
 
+/// A round on the Pair Detail screen: title, counts, Open Round, Add Egg.
 class ClutchRoundCard extends StatelessWidget {
   final String roundLabel;
   final Clutch clutch;
   final List<Egg> eggs;
-  final String? Function(Egg egg) dueDateFor;
+  final VoidCallback onOpen;
   final VoidCallback onAddEgg;
-  final VoidCallback onDeleteRound;
-  final void Function(Egg egg, int number) onEggTap;
 
   const ClutchRoundCard({
     super.key,
     required this.roundLabel,
     required this.clutch,
     required this.eggs,
-    required this.dueDateFor,
+    required this.onOpen,
     required this.onAddEgg,
-    required this.onDeleteRound,
-    required this.onEggTap,
   });
 
   String get _summary {
@@ -219,62 +215,27 @@ class ClutchRoundCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '$roundLabel · Started ${showDate(clutch.startDate)}',
-                  style:
-                      text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Round options',
-                icon: const Icon(LucideIcons.ellipsisVertical, size: 20),
-                color: scheme.onSurfaceVariant,
-                padding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                onPressed: () async {
-                  final v = await showOptionSheet<String>(
-                    context,
-                    title: roundLabel,
-                    options: const [
-                      SheetOption<String>(
-                        value: 'delete',
-                        label: 'Delete round',
-                        icon: LucideIcons.trash2,
-                        destructive: true,
-                      ),
-                    ],
-                  );
-                  if (v == 'delete') onDeleteRound();
-                },
-              ),
-            ],
+          Text(
+            '$roundLabel · Started ${showDate(clutch.startDate)}',
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Text(
             eggs.isEmpty ? 'No eggs yet' : _summary,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          if (eggs.isNotEmpty) const SizedBox(height: 8),
-          for (var i = 0; i < eggs.length; i++)
-            EggListTile(
-              number: i + 1,
-              egg: eggs[i],
-              dueIso: dueDateFor(eggs[i]),
-              onTap: () => onEggTap(eggs[i], i + 1),
+          const SizedBox(height: 12),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: scheme.primaryContainer,
+              foregroundColor: scheme.onPrimaryContainer,
             ),
+            onPressed: onOpen,
+            child: const Text('Open Round'),
+          ),
           TextButton(onPressed: onAddEgg, child: const Text('+ Add Egg')),
         ],
       ),
     );
   }
-}
-
-String _dueLabel(int days) {
-  if (days < 0) return 'overdue ${-days}d';
-  if (days == 0) return 'due today!';
-  return 'due in ${days}d';
 }

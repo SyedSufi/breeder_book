@@ -83,4 +83,5 @@ abstract final class LucideIcons {
   static const IconData layers = IconData(0xe529, fontFamily: 'Lucide');
 
   static const IconData ban = IconData(0xe051, fontFamily: 'Lucide');
+
 }

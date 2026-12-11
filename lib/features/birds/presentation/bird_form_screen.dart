@@ -27,7 +27,20 @@ import 'birds_providers.dart';
 class BirdFormScreen extends ConsumerStatefulWidget {
   final Bird? bird;
 
-  const BirdFormScreen({super.key, this.bird});
+  /// Overrides for the hatch + add chick flow.
+  final String? title;
+  final String? saveLabel;
+  final String? cancelLabel;
+  final String? notice;
+
+  const BirdFormScreen({
+    super.key,
+    this.bird,
+    this.title,
+    this.saveLabel,
+    this.cancelLabel,
+    this.notice,
+  });
 
   @override
   ConsumerState<BirdFormScreen> createState() => _BirdFormScreenState();
@@ -127,7 +140,8 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
       final leave = await confirm(
         context,
         title: 'Discard unsaved changes?',
-        message: 'This bird has not been saved. Leaving will discard your entry and any draft photo.',
+        message:
+            'This bird has not been saved. Leaving will discard your entry and any draft photo.',
         okText: 'Discard Changes',
         cancelText: 'Keep Editing',
         destructive: true,
@@ -334,8 +348,9 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = _isEdit ? 'Edit Bird' : 'Add Bird';
+    final title = widget.title ?? (_isEdit ? 'Edit Bird' : 'Add Bird');
     final cards = <Widget>[
+      if (widget.notice != null) AppNotice(message: widget.notice!),
       _photoCard(),
       _identificationCard(),
       _infoCard(),
@@ -383,9 +398,12 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                 children: [
                   FilledButton(
                     onPressed: (_saving || _loading) ? null : _save,
-                    child: const Text('Save Bird'),
+                    child: Text(widget.saveLabel ?? 'Save Bird'),
                   ),
-                  TextButton(onPressed: _leave, child: const Text('Cancel')),
+                  TextButton(
+                    onPressed: _leave,
+                    child: Text(widget.cancelLabel ?? 'Cancel'),
+                  ),
                 ],
               ),
             ],

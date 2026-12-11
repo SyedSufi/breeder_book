@@ -10,10 +10,9 @@ import '../../../core/utils.dart';
 import '../../../core/widgets/egg_clutch_widgets.dart';
 import '../../../core/widgets/helpers.dart';
 import '../../../core/widgets/section_chrome.dart';
-import '../../birds/presentation/bird_detail_screen.dart';
-import '../../birds/presentation/bird_form_screen.dart';
-import '../../birds/presentation/birds_providers.dart';
+import 'egg_flows.dart';
 import 'pair_form_screen.dart';
+import 'round_screen.dart';
 import 'pairs_providers.dart';
 
 class PairDetailScreen extends ConsumerWidget {
@@ -65,10 +64,6 @@ class _PairDetailBody extends ConsumerWidget {
 
   const _PairDetailBody({required this.pairId, required this.data});
 
-  Future<void> _refresh(WidgetRef ref) async {
-    invalidatePairCaches(ref, pairId: pairId);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = data.pair;
@@ -76,8 +71,7 @@ class _PairDetailBody extends ConsumerWidget {
     final clutches = data.clutches;
     final male = data.male;
     final female = data.female;
-    final incubationDays = data.incubationDays;
-    final speciesId = data.speciesId;
+    final flows = EggFlows(context, ref, data);
 
     final hatched = eggs.where((e) => e.status == 'hatched').length;
     final fertileOnly = eggs.where((e) => e.status == 'fertile').length;
@@ -93,7 +87,7 @@ class _PairDetailBody extends ConsumerWidget {
       await Navigator.of(context).push(
         AppMotion.fadeRoute<int>(PairFormScreen(pair: p)),
       );
-      await _refresh(ref);
+      flows.refresh();
     }
 
     Future<void> deletePair() async {
@@ -102,7 +96,8 @@ class _PairDetailBody extends ConsumerWidget {
         title: 'Delete pair?',
         message:
             'This deletes the pair with all its rounds and eggs. The chicks you already saved as birds are kept.',
-        okText: 'Delete',
+        okText: 'Delete Pair',
+        cancelText: 'Keep Pair',
         destructive: true,
       );
       if (!ok) return;
@@ -111,195 +106,26 @@ class _PairDetailBody extends ConsumerWidget {
       if (context.mounted) Navigator.pop(context);
     }
 
-    Future<void> toggleStatus() async {
-      if (p.status == 'active') {
-        p.status = 'ended';
-        p.endDate = todayIso();
-      } else {
-        p.status = 'active';
-        p.endDate = null;
-      }
-      await ref.read(repoProvider).savePair(p);
-      await _refresh(ref);
-    }
-
-    Future<void> addClutch() async {
-      await ref.read(repoProvider).addClutch(pairId, todayIso());
-      await _refresh(ref);
-    }
-
-    Future<void> deleteClutch(Clutch c) async {
-      final ok = await confirm(
-        context,
-        title: 'Delete this round?',
-        message: 'All eggs in this round will be deleted.',
-        okText: 'Delete',
-        destructive: true,
-      );
-      if (!ok) return;
-      await ref.read(repoProvider).deleteClutch(c.id!);
-      await _refresh(ref);
-    }
-
-    Future<void> addEgg(Clutch c) async {
-      final d = await pickDateIso(context, initial: todayIso());
-      if (d == null) return;
-      await ref.read(repoProvider).saveEgg(Egg(clutchId: c.id!, layDate: d));
-      await _refresh(ref);
-    }
-
-    String? dueDate(Egg e) {
-      if (e.status != 'laid' && e.status != 'fertile') return null;
-      final d = parseIso(e.layDate);
-      if (d == null) return null;
-      return toIso(d.add(Duration(days: incubationDays)));
-    }
-
-    Future<void> setStatus(Egg e, String status) async {
-      e.status = status;
-      e.hatchDate = null;
-      e.chickBirdId = null;
-      await ref.read(repoProvider).saveEgg(e);
-      await _refresh(ref);
-    }
-
-    Future<void> hatch(Egg e, {required bool createBird}) async {
-      int? chickId;
-      if (createBird) {
-        final prefill = Bird(
-          ringNo: '',
-          speciesId: speciesId,
-          gender: 'unknown',
-          hatchDate: todayIso(),
-          fatherId: p.maleId,
-          motherId: p.femaleId,
-          cage: p.cage,
-        );
-        chickId = await Navigator.of(context).push<int>(
-          AppMotion.fadeRoute<int>(BirdFormScreen(bird: prefill)),
-        );
-        if (chickId == null) return;
-        invalidateBirdCaches(ref, birdId: chickId);
-      }
-      e.status = 'hatched';
-      e.hatchDate = todayIso();
-      e.chickBirdId = chickId;
-      await ref.read(repoProvider).saveEgg(e);
-      await _refresh(ref);
-    }
-
-    Future<void> changeLayDate(Egg e) async {
-      final d = await pickDateIso(context, initial: e.layDate);
-      if (d == null) return;
-      e.layDate = d;
-      await ref.read(repoProvider).saveEgg(e);
-      await _refresh(ref);
-    }
-
-    Future<void> deleteEgg(Egg e) async {
-      final ok = await confirm(
-        context,
-        title: 'Delete egg?',
-        message: 'The egg record will be removed.',
-        okText: 'Delete',
-        destructive: true,
-      );
-      if (!ok) return;
-      await ref.read(repoProvider).deleteEgg(e.id!);
-      await _refresh(ref);
-    }
-
-    void openBird(int id) {
-      Navigator.of(context)
-          .push(
-        AppMotion.fadeRoute<void>(BirdDetailScreen(birdId: id)),
-      )
-          .then((_) {
-        _refresh(ref);
-      });
-    }
-
-    Future<void> eggActions(Egg e, int number) async {
-      await showEggActionsSheet(
-        context,
-        eggNumber: number,
-        actions: [
-          EggAction(
-            icon: Icons.child_care,
-            title: 'Hatched - add chick as a bird',
-            subtitle: 'Parents are filled in automatically',
-            onTap: () => hatch(e, createBird: true),
-          ),
-          EggAction(
-            icon: Icons.child_care_outlined,
-            title: 'Hatched - without bird record',
-            onTap: () => hatch(e, createBird: false),
-          ),
-          EggAction(
-            icon: Icons.check_circle_outline,
-            title: 'Fertile',
-            onTap: () => setStatus(e, 'fertile'),
-          ),
-          EggAction(
-            icon: Icons.block,
-            title: 'Infertile',
-            onTap: () => setStatus(e, 'infertile'),
-          ),
-          EggAction(
-            icon: Icons.close,
-            title: 'Failed / dead in shell',
-            onTap: () => setStatus(e, 'failed'),
-          ),
-          EggAction(
-            icon: Icons.restart_alt,
-            title: 'Reset to "laid"',
-            onTap: () => setStatus(e, 'laid'),
-          ),
-          EggAction(
-            icon: Icons.event,
-            title: 'Change lay date',
-            onTap: () => changeLayDate(e),
-          ),
-          if (e.chickBirdId != null)
-            EggAction(
-              icon: Icons.open_in_new,
-              title: 'Open chick',
-              onTap: () => openBird(e.chickBirdId!),
-            ),
-          EggAction(
-            icon: Icons.delete_outline,
-            title: 'Delete egg',
-            destructive: true,
-            onTap: () => deleteEgg(e),
-          ),
-        ],
-      );
-    }
-
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
 
-    // Next egg that is due (soonest), for the warm "Hatching soon" notice.
-    Egg? soonEgg;
+    // Soonest egg that is due, for the amber "Hatching soon" notice.
     var soonRound = 0;
     var soonNo = 0;
     String? soonDue;
     for (var i = 0; i < clutches.length; i++) {
-      final inRound = eggs.where((e) => e.clutchId == clutches[i].id).toList();
+      final inRound = flows.eggsOf(clutches[i]);
       for (var j = 0; j < inRound.length; j++) {
-        final due = dueDate(inRound[j]);
+        final due = flows.dueDate(inRound[j]);
         if (due == null || !isDueSoon(due)) continue;
         if (soonDue == null || due.compareTo(soonDue) < 0) {
-          soonEgg = inRound[j];
           soonDue = due;
           soonRound = i + 1;
           soonNo = j + 1;
         }
       }
     }
-
-    String roundLabel(int n) => 'R-${n.toString().padLeft(2, '0')}';
 
     Widget pairHeader() {
       Widget photo(Bird? b) => b == null
@@ -313,7 +139,7 @@ class _PairDetailBody extends ConsumerWidget {
               child: Icon(LucideIcons.bird, color: scheme.primary),
             )
           : InkWell(
-              onTap: () => openBird(b.id!),
+              onTap: () => flows.openBird(b.id!),
               child: BirdPhoto(bird: b, size: 56),
             );
       return AppSurfaceCard(
@@ -330,15 +156,15 @@ class _PairDetailBody extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${male?.ringNo ?? 'Removed'} × ${female?.ringNo ?? 'Removed'}',
+                        flows.pairNames,
                         style: text.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         [
-                          speciesNameOf(male, female),
-                          'P-${(p.id ?? 0).toString().padLeft(3, '0')}',
+                          male?.speciesName ?? female?.speciesName,
+                          flows.pairCode,
                         ].whereType<String>().join(' · '),
                         style: muted,
                       ),
@@ -389,6 +215,12 @@ class _PairDetailBody extends ConsumerWidget {
         );
     String pct(int? v) => v == null ? '—' : '$v%';
 
+    String inDays(int d) {
+      if (d < 0) return '${-d} ${-d == 1 ? 'day' : 'days'} overdue';
+      if (d == 0) return 'today';
+      return 'in $d ${d == 1 ? 'day' : 'days'}';
+    }
+
     final items = <Widget>[
       pairHeader(),
       Column(
@@ -416,14 +248,14 @@ class _PairDetailBody extends ConsumerWidget {
       ),
       Text(
         '${failed == 1 ? '1 failed egg' : '$failed failed eggs'} · '
-        '${data.speciesName ?? 'Incubation'}: $incubationDays days',
+        '${data.speciesName ?? 'Incubation'}: ${data.incubationDays} days',
         style: muted,
       ),
-      if (soonEgg != null && soonDue != null)
+      if (soonDue != null)
         AppNotice(
           warning: true,
           message:
-              'Hatching soon · ${roundLabel(soonRound)} Egg $soonNo · Expected ${shortDay(parseIso(soonDue)!)}, ${_inDays(daysUntil(soonDue)!)}.',
+              'Hatching soon · ${flows.roundLabel(soonRound)} Egg $soonNo · Expected ${shortDay(parseIso(soonDue)!)}, ${inDays(daysUntil(soonDue)!)}.',
         ),
       Text('Rounds', style: text.titleLarge),
       if (clutches.isEmpty)
@@ -433,13 +265,18 @@ class _PairDetailBody extends ConsumerWidget {
         ),
       for (var i = clutches.length - 1; i >= 0; i--)
         ClutchRoundCard(
-          roundLabel: roundLabel(i + 1),
+          roundLabel: flows.roundLabel(i + 1),
           clutch: clutches[i],
-          eggs: eggs.where((e) => e.clutchId == clutches[i].id).toList(),
-          dueDateFor: dueDate,
-          onAddEgg: () => addEgg(clutches[i]),
-          onDeleteRound: () => deleteClutch(clutches[i]),
-          onEggTap: eggActions,
+          eggs: flows.eggsOf(clutches[i]),
+          onOpen: () async {
+            await Navigator.of(context).push(
+              AppMotion.fadeRoute<void>(
+                RoundScreen(pairId: pairId, clutchId: clutches[i].id!),
+              ),
+            );
+            flows.refresh();
+          },
+          onAddEgg: () => flows.addEgg(clutches[i]),
         ),
       FilledButton(
         style: FilledButton.styleFrom(
@@ -452,7 +289,7 @@ class _PairDetailBody extends ConsumerWidget {
       Column(
         children: [
           TextButton(
-            onPressed: toggleStatus,
+            onPressed: flows.toggleStatus,
             child: Text(p.status == 'active' ? 'End Pair' : 'Reactivate Pair'),
           ),
           TextButton(onPressed: deletePair, child: const Text('Delete Pair')),
@@ -485,7 +322,7 @@ class _PairDetailBody extends ConsumerWidget {
             AppStickyActions(
               children: [
                 FilledButton(
-                  onPressed: addClutch,
+                  onPressed: flows.startRound,
                   child: const Text('+ New Round'),
                 ),
               ],
@@ -494,14 +331,5 @@ class _PairDetailBody extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  static String? speciesNameOf(Bird? a, Bird? b) =>
-      a?.speciesName ?? b?.speciesName;
-
-  static String _inDays(int d) {
-    if (d < 0) return '${-d} ${-d == 1 ? 'day' : 'days'} overdue';
-    if (d == 0) return 'today';
-    return 'in $d ${d == 1 ? 'day' : 'days'}';
   }
 }
