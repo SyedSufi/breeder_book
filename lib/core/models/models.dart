@@ -132,6 +132,9 @@ class Bird {
 
   /// "A-123 · 2024" or just "A-123".
   String get label => ringYear == null ? ringNo : '$ringNo · $ringYear';
+
+  /// "A-123 / 2024" (the design's wording) or just "A-123".
+  String get ringYearLabel => ringYear == null ? ringNo : '$ringNo / $ringYear';
 }
 
 class Pair {

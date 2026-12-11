@@ -1,36 +1,38 @@
 import 'package:flutter/material.dart';
 
 import '../models/models.dart';
+import '../theme/lucide_icons.dart';
 import '../utils.dart';
 import 'helpers.dart';
 
 IconData eggStatusIcon(String status) {
   switch (status) {
     case 'fertile':
-      return Icons.check_circle_outline;
+      return LucideIcons.circleCheck;
     case 'infertile':
-      return Icons.block;
+      return LucideIcons.ban;
     case 'failed':
-      return Icons.close;
+      return LucideIcons.circleX;
     case 'hatched':
-      return Icons.child_care;
+      return LucideIcons.baby;
     default:
-      return Icons.egg_outlined;
+      return LucideIcons.egg;
   }
 }
 
-Color eggStatusColor(String status) {
+Color eggStatusColor(BuildContext context, String status) {
+  final scheme = Theme.of(context).colorScheme;
   switch (status) {
     case 'fertile':
-      return const Color(0xFF16A34A); // semantic, not brand CTA
+      return scheme.primary;
     case 'infertile':
-      return Colors.blueGrey;
+      return scheme.onSurfaceVariant;
     case 'failed':
-      return Colors.red;
+      return scheme.error;
     case 'hatched':
-      return const Color(0xFF0D9488); // distinct hatch cue
+      return scheme.primary;
     default:
-      return Colors.orange;
+      return scheme.tertiary;
   }
 }
 
@@ -115,38 +117,69 @@ class EggListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dueSoon = isDueSoon(dueIso);
     final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      dense: true,
-      tileColor:
-          dueSoon ? scheme.tertiaryContainer.withValues(alpha: 0.6) : null,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      contentPadding:
-          dueSoon ? const EdgeInsets.symmetric(horizontal: 8) : EdgeInsets.zero,
-      leading: Icon(
-        eggStatusIcon(egg.status),
-        color: eggStatusColor(egg.status),
+    final text = Theme.of(context).textTheme;
+    final dueSoon = isDueSoon(dueIso);
+    final ink = eggStatusColor(context, egg.status);
+    final sub = [
+      'Laid ${showDate(egg.layDate)}',
+      cap(egg.status),
+      if (egg.status == 'hatched' && egg.hatchDate != null)
+        'on ${showDate(egg.hatchDate)}',
+      if (dueIso != null) 'due ${showDate(dueIso)}',
+      if (dueSoon) _dueLabel(daysUntil(dueIso)!),
+    ].join(' · ');
+    return Material(
+      color: dueSoon ? scheme.tertiaryContainer : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(eggStatusIcon(egg.status), size: 20, color: ink),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Egg $number', style: text.titleSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      sub,
+                      style: text.bodySmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                egg.chickBirdId != null
+                    ? LucideIcons.bird
+                    : LucideIcons.ellipsisVertical,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
       ),
-      title: Text('Egg $number'),
-      subtitle: Text([
-        'Laid ${showDate(egg.layDate)}',
-        cap(egg.status),
-        if (egg.status == 'hatched' && egg.hatchDate != null)
-          'on ${showDate(egg.hatchDate)}',
-        if (dueIso != null) 'due ${showDate(dueIso)}',
-        if (dueSoon) _dueLabel(daysUntil(dueIso)!),
-      ].join(' · ')),
-      trailing: egg.chickBirdId != null
-          ? const Icon(Icons.flutter_dash, size: 20)
-          : const Icon(Icons.more_vert, size: 20),
-      onTap: onTap,
     );
   }
 }
 
 class ClutchRoundCard extends StatelessWidget {
-  final int roundNumber;
+  final String roundLabel;
   final Clutch clutch;
   final List<Egg> eggs;
   final String? Function(Egg egg) dueDateFor;
@@ -156,7 +189,7 @@ class ClutchRoundCard extends StatelessWidget {
 
   const ClutchRoundCard({
     super.key,
-    required this.roundNumber,
+    required this.roundLabel,
     required this.clutch,
     required this.eggs,
     required this.dueDateFor,
@@ -165,34 +198,52 @@ class ClutchRoundCard extends StatelessWidget {
     required this.onEggTap,
   });
 
+  String get _summary {
+    int n(String s) => eggs.where((e) => e.status == s).length;
+    final parts = <String>[
+      eggs.length == 1 ? '1 egg' : '${eggs.length} eggs',
+      if (n('fertile') > 0) '${n('fertile')} fertile',
+      if (n('hatched') > 0) '${n('hatched')} hatched',
+      if (n('infertile') > 0) '${n('infertile')} infertile',
+      if (n('failed') > 0) '${n('failed')} failed',
+    ];
+    return parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return AppSurfaceCard(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+      padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Round $roundNumber · started ${showDate(clutch.startDate)}',
-                  style: Theme.of(context).textTheme.titleSmall,
+                  '$roundLabel · Started ${showDate(clutch.startDate)}',
+                  style:
+                      text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               IconButton(
                 tooltip: 'Round options',
-                icon: const Icon(Icons.more_vert),
+                icon: const Icon(LucideIcons.ellipsisVertical, size: 20),
+                color: scheme.onSurfaceVariant,
+                padding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 onPressed: () async {
                   final v = await showOptionSheet<String>(
                     context,
-                    title: 'Round $roundNumber',
+                    title: roundLabel,
                     options: const [
                       SheetOption<String>(
                         value: 'delete',
                         label: 'Delete round',
-                        icon: Icons.delete_outline,
+                        icon: LucideIcons.trash2,
                         destructive: true,
                       ),
                     ],
@@ -202,11 +253,12 @@ class ClutchRoundCard extends StatelessWidget {
               ),
             ],
           ),
-          if (eggs.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 4),
-              child: Text('No eggs yet'),
-            ),
+          const SizedBox(height: 4),
+          Text(
+            eggs.isEmpty ? 'No eggs yet' : _summary,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          if (eggs.isNotEmpty) const SizedBox(height: 8),
           for (var i = 0; i < eggs.length; i++)
             EggListTile(
               number: i + 1,
@@ -214,14 +266,7 @@ class ClutchRoundCard extends StatelessWidget {
               dueIso: dueDateFor(eggs[i]),
               onTap: () => onEggTap(eggs[i], i + 1),
             ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: onAddEgg,
-              icon: const Icon(Icons.add),
-              label: const Text('Add egg'),
-            ),
-          ),
+          TextButton(onPressed: onAddEgg, child: const Text('+ Add Egg')),
         ],
       ),
     );

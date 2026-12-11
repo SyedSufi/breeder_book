@@ -81,4 +81,6 @@ abstract final class LucideIcons {
   static const IconData funnelX = IconData(0xe3b5, fontFamily: 'Lucide');
   static const IconData squarePen = IconData(0xe172, fontFamily: 'Lucide');
   static const IconData layers = IconData(0xe529, fontFamily: 'Lucide');
+
+  static const IconData ban = IconData(0xe051, fontFamily: 'Lucide');
 }

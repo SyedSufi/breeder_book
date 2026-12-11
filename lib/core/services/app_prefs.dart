@@ -34,6 +34,9 @@ class AppPrefs {
   /// 'system' (default), 'light' or 'dark'.
   static String? get themeMode => _data['theme_mode'] as String?;
 
+  static DateTime? get lastExportAt =>
+      DateTime.tryParse((_data['last_export_at'] as String?) ?? '');
+
   static bool get autoBackup => _data['auto_backup'] == true;
   static String? get cloudUserId => _data['cloud_user_id'] as String?;
   static String? get lastFingerprint => _data['last_fingerprint'] as String?;
@@ -42,6 +45,11 @@ class AppPrefs {
 
   static Future<void> setThemeMode(String name) async {
     _data['theme_mode'] = name;
+    await _save();
+  }
+
+  static Future<void> markExported(DateTime at) async {
+    _data['last_export_at'] = at.toIso8601String();
     await _save();
   }
 

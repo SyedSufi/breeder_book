@@ -8,6 +8,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/lucide_icons.dart';
 import '../../../core/utils.dart';
 import '../../../core/widgets/app_chrome.dart';
+import '../../../core/widgets/bird_row.dart';
 import '../../../core/widgets/helpers.dart';
 import '../../species/presentation/species_providers.dart';
 import 'bird_detail_screen.dart';
@@ -194,7 +195,7 @@ class _BirdsListScreenState extends ConsumerState<BirdsListScreen> {
         ));
       } else {
         for (final b in list) {
-          children.add(_BirdRow(
+          children.add(BirdRow(
             bird: b,
             onTap: () async {
               await Navigator.of(context).push(
@@ -237,75 +238,6 @@ class _BirdsListScreenState extends ConsumerState<BirdsListScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// "Bird row" from the design: 64 px photo, ring + year, species, sex/age, status.
-class _BirdRow extends StatelessWidget {
-  final Bird bird;
-  final VoidCallback onTap;
-
-  const _BirdRow({required this.bird, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
-    final speciesLine = [
-      if (bird.speciesName != null) bird.speciesName!,
-      if (bird.mutationName != null) bird.mutationName!,
-    ].join(' · ');
-    final detailLine = [
-      if (bird.gender != 'unknown') cap(bird.gender),
-      if (ageLabel(bird.hatchDate).isNotEmpty) ageLabel(bird.hatchDate),
-    ].join(' · ');
-
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(12),
-      onTap: onTap,
-      child: Row(
-        children: [
-          BirdPhoto(bird: bird),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        bird.ringNo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                        ),
-                      ),
-                    ),
-                    if (bird.ringYear != null)
-                      Text('${bird.ringYear}', style: muted),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                if (speciesLine.isNotEmpty)
-                  Text(speciesLine,
-                      style: text.bodySmall?.copyWith(color: scheme.onSurface)),
-                if (detailLine.isNotEmpty) Text(detailLine, style: muted),
-                const SizedBox(height: 3),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: StatusChip(text: cap(bird.status)),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

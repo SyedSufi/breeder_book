@@ -11,6 +11,7 @@ class PairDetailData {
   final List<Egg> eggs;
   final int? speciesId;
   final int incubationDays;
+  final String? speciesName;
 
   const PairDetailData({
     required this.pair,
@@ -20,6 +21,7 @@ class PairDetailData {
     required this.eggs,
     required this.speciesId,
     required this.incubationDays,
+    this.speciesName,
   });
 }
 
@@ -27,8 +29,8 @@ final pairsListProvider = FutureProvider.autoDispose<List<Pair>>((ref) async {
   return ref.watch(repoProvider).pairs();
 });
 
-final pairDetailProvider =
-    FutureProvider.autoDispose.family<PairDetailData?, int>((ref, pairId) async {
+final pairDetailProvider = FutureProvider.autoDispose
+    .family<PairDetailData?, int>((ref, pairId) async {
   final repo = ref.watch(repoProvider);
   final pair = await repo.getPair(pairId);
   if (pair == null) return null;
@@ -41,8 +43,12 @@ final pairDetailProvider =
   final species = await repo.species();
   final sid = male?.speciesId ?? female?.speciesId;
   var days = 18;
+  String? speciesName;
   for (final s in species) {
-    if (s.id == sid) days = s.incubationDays;
+    if (s.id == sid) {
+      days = s.incubationDays;
+      speciesName = s.name;
+    }
   }
 
   return PairDetailData(
@@ -53,6 +59,7 @@ final pairDetailProvider =
     eggs: eggs,
     speciesId: sid,
     incubationDays: days,
+    speciesName: speciesName,
   );
 });
 

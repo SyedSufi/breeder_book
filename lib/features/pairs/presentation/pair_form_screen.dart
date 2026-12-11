@@ -6,8 +6,9 @@ import '../../../core/providers.dart';
 import '../../../core/utils.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/helpers.dart';
+import '../../../core/widgets/app_chrome.dart';
+import '../../../core/widgets/bird_row.dart';
 import '../../../core/widgets/section_chrome.dart';
-import '../../../core/widgets/select_tiles.dart';
 import 'pairs_providers.dart';
 
 /// Create or edit a breeding pair. Pops with the saved pair id.
@@ -101,60 +102,78 @@ class _PairFormScreenState extends ConsumerState<PairFormScreen> {
     Navigator.pop(context, id);
   }
 
+  Widget _birdSlot({required bool male, required Bird? bird}) {
+    final title = male ? 'Select male' : 'Select female';
+    return FormSection(
+      title: title,
+      children: [
+        if (bird != null) BirdRow(bird: bird, onTap: () => _pick(male: male)),
+        TextButton(
+          onPressed: () => _pick(male: male),
+          child: Text(bird == null
+              ? (male ? 'Choose male bird' : 'Choose female bird')
+              : (male ? 'Change male bird' : 'Change female bird')),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_isEdit ? 'Edit pair' : 'New pair'),
-        actions: [TextButton(onPressed: _save, child: const Text('Save'))],
+    final items = <Widget>[
+      _birdSlot(male: true, bird: _male),
+      _birdSlot(male: false, bird: _female),
+      AppTextField(controller: _cage, label: 'Cage', hint: 'Optional cage'),
+      PickerFormField(
+        label: 'Pairing date',
+        valueText: showDate(_p.startDate),
+        onTap: () async {
+          final d = await pickDateIso(context, initial: _p.startDate);
+          if (d != null && mounted) setState(() => _p.startDate = d);
+        },
       ),
-      body: _loading
-          ? const AppLoadingBody()
-          : ListView(
-              padding: kAppScreenPadding,
+      AppTextField(
+        controller: _notes,
+        label: 'Notes',
+        hint: 'Optional pair notes',
+        maxLines: 3,
+      ),
+    ];
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AppPageHeader(
+              title: _isEdit ? 'Edit Pair' : 'Create Pair',
+              onBack: () => Navigator.maybePop(context),
+            ),
+            Expanded(
+              child: _loading
+                  ? const AppLoadingBody()
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 16),
+                      itemBuilder: (_, i) => items[i],
+                    ),
+            ),
+            AppStickyActions(
               children: [
-                AppSurfaceCard(
-                  child: BirdSelectTile.pairing(
-                    male: true,
-                    bird: _male,
-                    onTap: () => _pick(male: true),
-                  ),
+                FilledButton(
+                  onPressed: _loading ? null : _save,
+                  child: const Text('Save Pair'),
                 ),
-                const SizedBox(height: 8),
-                AppSurfaceCard(
-                  child: BirdSelectTile.pairing(
-                    male: false,
-                    bird: _female,
-                    onTap: () => _pick(male: false),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  controller: _cage,
-                  label: 'Cage / location',
-                ),
-                const SizedBox(height: 8),
-                AppDateTile(
-                  title: 'Pairing date',
-                  isoDate: _p.startDate,
-                  onTap: () async {
-                    final d = await pickDateIso(context, initial: _p.startDate);
-                    if (d != null && mounted) setState(() => _p.startDate = d);
-                  },
-                ),
-                const SizedBox(height: 8),
-                AppTextField(
-                  controller: _notes,
-                  label: 'Notes',
-                  maxLines: 3,
-                ),
-                const SizedBox(height: 24),
-                AppPrimarySaveButton(
-                  label: 'Save pair',
-                  onPressed: _save,
+                TextButton(
+                  onPressed: () => Navigator.maybePop(context),
+                  child: const Text('Cancel'),
                 ),
               ],
             ),
+          ],
+        ),
+      ),
     );
   }
 }

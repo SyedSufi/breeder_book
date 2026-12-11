@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/models.dart';
+import '../../../core/theme/lucide_icons.dart';
+import '../../../core/widgets/app_chrome.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/utils.dart';
 import '../../../core/widgets/egg_clutch_widgets.dart';
 import '../../../core/widgets/helpers.dart';
 import '../../../core/widgets/section_chrome.dart';
-import '../../../core/widgets/select_tiles.dart';
 import '../../birds/presentation/bird_detail_screen.dart';
 import '../../birds/presentation/bird_form_screen.dart';
 import '../../birds/presentation/birds_providers.dart';
@@ -20,30 +21,37 @@ class PairDetailScreen extends ConsumerWidget {
 
   const PairDetailScreen({super.key, required this.pairId});
 
+  Widget _shell(BuildContext context, Widget body) => Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              AppPageHeader(
+                title: 'Pair Detail',
+                onBack: () => Navigator.maybePop(context),
+              ),
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncDetail = ref.watch(pairDetailProvider(pairId));
 
     return asyncDetail.when(
-      loading: () => Scaffold(
-        appBar: AppBar(),
-        body: const AppLoadingBody(),
-      ),
-      error: (e, _) => Scaffold(
-        appBar: AppBar(),
-        body: ErrorState(
-          onRetry: () => invalidatePairCaches(ref, pairId: pairId),
-        ),
+      loading: () => _shell(context, const AppLoadingBody()),
+      error: (e, _) => _shell(
+        context,
+        ErrorState(onRetry: () => invalidatePairCaches(ref, pairId: pairId)),
       ),
       data: (data) {
         if (data == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (context.mounted) Navigator.pop(context);
           });
-          return Scaffold(
-            appBar: AppBar(),
-            body: const AppLoadingBody(),
-          );
+          return _shell(context, const AppLoadingBody());
         }
         return _PairDetailBody(pairId: pairId, data: data);
       },
@@ -72,8 +80,14 @@ class _PairDetailBody extends ConsumerWidget {
     final speciesId = data.speciesId;
 
     final hatched = eggs.where((e) => e.status == 'hatched').length;
-    final fertile = eggs.where((e) => e.status == 'fertile').length;
+    final fertileOnly = eggs.where((e) => e.status == 'fertile').length;
     final infertile = eggs.where((e) => e.status == 'infertile').length;
+    final failed = eggs.where((e) => e.status == 'failed').length;
+    // Design's proposed definitions: fertile includes hatched; failed eggs
+    // (fertility unknown) are left out of both rates.
+    final fertile = fertileOnly + hatched;
+    final fertility = hatchRatePercent(fertile, fertile + infertile);
+    final hatchRate = hatchRatePercent(hatched, fertile);
 
     Future<void> editPair() async {
       await Navigator.of(context).push(
@@ -259,116 +273,232 @@ class _PairDetailBody extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pair'),
-        actions: [
-          IconButton(
-            tooltip: 'Edit',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: editPair,
-          ),
-          IconButton(
-            tooltip: 'Delete',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: deletePair,
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: kAppScreenPadding,
-        children: [
-          AppSurfaceCard(
-            child: Column(
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+
+    // Next egg that is due (soonest), for the warm "Hatching soon" notice.
+    Egg? soonEgg;
+    var soonRound = 0;
+    var soonNo = 0;
+    String? soonDue;
+    for (var i = 0; i < clutches.length; i++) {
+      final inRound = eggs.where((e) => e.clutchId == clutches[i].id).toList();
+      for (var j = 0; j < inRound.length; j++) {
+        final due = dueDate(inRound[j]);
+        if (due == null || !isDueSoon(due)) continue;
+        if (soonDue == null || due.compareTo(soonDue) < 0) {
+          soonEgg = inRound[j];
+          soonDue = due;
+          soonRound = i + 1;
+          soonNo = j + 1;
+        }
+      }
+    }
+
+    String roundLabel(int n) => 'R-${n.toString().padLeft(2, '0')}';
+
+    Widget pairHeader() {
+      Widget photo(Bird? b) => b == null
+          ? Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(LucideIcons.bird, color: scheme.primary),
+            )
+          : InkWell(
+              onTap: () => openBird(b.id!),
+              child: BirdPhoto(bird: b, size: 56),
+            );
+      return AppSurfaceCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                BirdSelectTile(
-                  title:
-                      male == null ? 'Male (removed)' : 'Male: ${male.label}',
-                  bird: male,
-                  isMale: true,
-                  subtitle: male == null ? null : birdSubtitle(male),
-                  showChevronWhenEmpty: false,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  onTap: male == null ? null : () => openBird(male.id!),
-                ),
-                BirdSelectTile(
-                  title: female == null
-                      ? 'Female (removed)'
-                      : 'Female: ${female.label}',
-                  bird: female,
-                  isMale: false,
-                  subtitle: female == null ? null : birdSubtitle(female),
-                  showChevronWhenEmpty: false,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  onTap: female == null ? null : () => openBird(female.id!),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.home_outlined),
-                  title: Text((p.cage ?? '').isEmpty
-                      ? 'No cage set'
-                      : 'Cage ${p.cage}'),
-                  subtitle: Text(
-                      'Paired ${showDate(p.startDate)}${p.endDate == null ? '' : ' · Ended ${showDate(p.endDate)}'}'),
-                  trailing: TextButton(
-                    onPressed: toggleStatus,
-                    child:
-                        Text(p.status == 'active' ? 'End pair' : 'Re-activate'),
+                photo(male),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${male?.ringNo ?? 'Removed'} × ${female?.ringNo ?? 'Removed'}',
+                        style: text.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          speciesNameOf(male, female),
+                          'P-${(p.id ?? 0).toString().padLeft(3, '0')}',
+                        ].whereType<String>().join(' · '),
+                        style: muted,
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                photo(female),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Eggs: ${eggs.length} · Fertile: $fertile · Infertile: $infertile · Hatched: $hatched',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          if (hatchRatePercent(hatched, eggs.length) case final rate?)
-            Text(
-              'Hatch rate: $rate% ($hatched of ${eggs.length} eggs)',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    [
+                      if ((p.cage ?? '').isNotEmpty) p.cage!,
+                      if (p.startDate != null) showDate(p.startDate),
+                      if (p.endDate != null) 'ended ${showDate(p.endDate)}',
+                    ].join(' · '),
+                    style: muted,
+                  ),
+                ),
+                StatusChip(text: cap(p.status)),
+              ],
             ),
-          Text(
-            'Expected incubation: $incubationDays days',
-            style: Theme.of(context).textTheme.bodySmall,
+          ],
+        ),
+      );
+    }
+
+    Widget stat(String value, String label) => Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(value,
+                  style: text.titleLarge
+                      ?.copyWith(color: scheme.onPrimaryContainer)),
+              const SizedBox(height: 4),
+              Text(label, style: muted),
+            ],
+          ),
+        );
+    String pct(int? v) => v == null ? '—' : '$v%';
+
+    final items = <Widget>[
+      pairHeader(),
+      Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: stat('${eggs.length}', 'total eggs')),
+              const SizedBox(width: 12),
+              Expanded(child: stat('$fertile', 'fertile¹')),
+              const SizedBox(width: 12),
+              Expanded(child: stat('$infertile', 'infertile')),
+            ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: AppSectionTitle('Rounds (${clutches.length})'),
-              ),
-              FilledButton.tonalIcon(
-                onPressed: addClutch,
-                icon: const Icon(Icons.add),
-                label: const Text('New round'),
-              ),
+              Expanded(child: stat('$hatched', 'hatched')),
+              const SizedBox(width: 12),
+              Expanded(child: stat(pct(fertility), 'fertility¹')),
+              const SizedBox(width: 12),
+              Expanded(child: stat(pct(hatchRate), 'hatch rate²')),
             ],
           ),
-          if (clutches.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                  'No rounds yet. Tap "New round" when the hen starts laying, then add each egg.'),
-            ),
-          for (var i = 0; i < clutches.length; i++)
-            ClutchRoundCard(
-              roundNumber: i + 1,
-              clutch: clutches[i],
-              eggs: eggs.where((e) => e.clutchId == clutches[i].id).toList(),
-              dueDateFor: dueDate,
-              onAddEgg: () => addEgg(clutches[i]),
-              onDeleteRound: () => deleteClutch(clutches[i]),
-              onEggTap: eggActions,
-            ),
-          const SizedBox(height: 24),
         ],
       ),
+      Text(
+        '${failed == 1 ? '1 failed egg' : '$failed failed eggs'} · '
+        '${data.speciesName ?? 'Incubation'}: $incubationDays days',
+        style: muted,
+      ),
+      if (soonEgg != null && soonDue != null)
+        AppNotice(
+          warning: true,
+          message:
+              'Hatching soon · ${roundLabel(soonRound)} Egg $soonNo · Expected ${shortDay(parseIso(soonDue)!)}, ${_inDays(daysUntil(soonDue)!)}.',
+        ),
+      Text('Rounds', style: text.titleLarge),
+      if (clutches.isEmpty)
+        Text(
+          'No rounds yet. Tap "+ New Round" when the hen starts laying, then add each egg.',
+          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        ),
+      for (var i = clutches.length - 1; i >= 0; i--)
+        ClutchRoundCard(
+          roundLabel: roundLabel(i + 1),
+          clutch: clutches[i],
+          eggs: eggs.where((e) => e.clutchId == clutches[i].id).toList(),
+          dueDateFor: dueDate,
+          onAddEgg: () => addEgg(clutches[i]),
+          onDeleteRound: () => deleteClutch(clutches[i]),
+          onEggTap: eggActions,
+        ),
+      FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.primaryContainer,
+          foregroundColor: scheme.onPrimaryContainer,
+        ),
+        onPressed: editPair,
+        child: const Text('Edit Pair'),
+      ),
+      Column(
+        children: [
+          TextButton(
+            onPressed: toggleStatus,
+            child: Text(p.status == 'active' ? 'End Pair' : 'Reactivate Pair'),
+          ),
+          TextButton(onPressed: deletePair, child: const Text('Delete Pair')),
+        ],
+      ),
+      Text(
+        '¹ Fertile includes hatched eggs; fertility = fertile ÷ (fertile + infertile). '
+        '² Hatch rate = hatched ÷ fertile. Failed eggs are left out of both.',
+        style: muted,
+      ),
+    ];
+
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AppPageHeader(
+              title: 'Pair Detail',
+              onBack: () => Navigator.maybePop(context),
+            ),
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                itemCount: items.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 16),
+                itemBuilder: (_, i) => items[i],
+              ),
+            ),
+            AppStickyActions(
+              children: [
+                FilledButton(
+                  onPressed: addClutch,
+                  child: const Text('+ New Round'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
+  }
+
+  static String? speciesNameOf(Bird? a, Bird? b) =>
+      a?.speciesName ?? b?.speciesName;
+
+  static String _inDays(int d) {
+    if (d < 0) return '${-d} ${-d == 1 ? 'day' : 'days'} overdue';
+    if (d == 0) return 'today';
+    return 'in $d ${d == 1 ? 'day' : 'days'}';
   }
 }

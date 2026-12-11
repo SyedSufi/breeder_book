@@ -97,3 +97,6 @@ String ageLabel(String? hatchIso, {DateTime? now}) {
   if (months >= 1) return days == 0 ? '$months mo' : '$months mo $days d';
   return '${n.difference(h).inDays} d';
 }
+
+/// "16 Oct" (no year), for captions like "age on 16 Oct".
+String shortDay(DateTime d) => '${d.day} ${_months[d.month - 1]}';

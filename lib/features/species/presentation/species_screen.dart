@@ -3,119 +3,170 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/models.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/lucide_icons.dart';
+import '../../../core/widgets/app_chrome.dart';
 import '../../../core/widgets/helpers.dart';
 import '../../../core/widgets/section_chrome.dart';
 import 'species_providers.dart';
 
 /// Manage the species list (with incubation days) and each species' mutations.
-class SpeciesScreen extends ConsumerWidget {
+class SpeciesScreen extends ConsumerStatefulWidget {
   const SpeciesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SpeciesScreen> createState() => _SpeciesScreenState();
+}
+
+class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
+  int? _expanded;
+
+  @override
+  Widget build(BuildContext context) {
     final asyncCatalog = ref.watch(speciesCatalogProvider);
+    final scheme = Theme.of(context).colorScheme;
+
+    Widget body = asyncCatalog.when(
+      loading: () => const AppLoadingBody(),
+      error: (e, _) => ErrorState(onRetry: () => invalidateSpeciesCaches(ref)),
+      data: (catalog) {
+        if (catalog.species.isEmpty) {
+          return const EmptyState(
+            icon: LucideIcons.bird,
+            title: 'No species yet',
+            message: 'Tap "+ Add Species" to add one.',
+          );
+        }
+        final open = catalog.species.firstWhere(
+          (s) => s.id == _expanded,
+          orElse: () => catalog.species.first,
+        );
+        final others = catalog.species.where((s) => s.id != open.id).toList();
+        final items = <Widget>[
+          _ExpandedSpecies(
+            species: open,
+            mutations:
+                catalog.mutations.where((m) => m.speciesId == open.id).toList(),
+          ),
+          if (others.isNotEmpty)
+            AppSurfaceCard(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                children: [
+                  for (final s in others)
+                    ListTile(
+                      title: Text(s.name),
+                      subtitle: Text('${s.incubationDays} days · '
+                          '${catalog.mutations.where((m) => m.speciesId == s.id).length} mutations · Expand'),
+                      trailing: Icon(LucideIcons.chevronRight,
+                          color: scheme.onSurfaceVariant),
+                      onTap: () => setState(() => _expanded = s.id),
+                    ),
+                ],
+              ),
+            ),
+          const AppNotice(
+            message:
+                'Incubation values are editable sample defaults, not guarantees. Species in use cannot be deleted.',
+          ),
+        ];
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          itemCount: items.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 16),
+          itemBuilder: (_, i) => items[i],
+        );
+      },
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Species & mutations'),
-        actions: [
-          IconButton(
-            tooltip: 'Add species',
-            icon: const Icon(Icons.add),
-            onPressed: () async {
-              await addSpeciesSheet(context, ref.read(repoProvider));
-              invalidateSpeciesCaches(ref);
-            },
-          ),
-        ],
-      ),
-      body: asyncCatalog.when(
-        loading: () => const AppLoadingBody(),
-        error: (e, _) =>
-            ErrorState(onRetry: () => invalidateSpeciesCaches(ref)),
-        data: (catalog) {
-          if (catalog.species.isEmpty) {
-            return const EmptyState(
-              icon: Icons.pets_outlined,
-              message: 'No species yet. Tap + to add one.',
-            );
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              for (final s in catalog.species)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: AppSurfaceCard(
-                    child: _SpeciesTile(
-                      species: s,
-                      mutations: catalog.mutations
-                          .where((m) => m.speciesId == s.id)
-                          .toList(),
-                    ),
-                  ),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AppPageHeader(
+              title: 'Species & Mutations',
+              onBack: () => Navigator.maybePop(context),
+            ),
+            Expanded(child: body),
+            AppStickyActions(
+              children: [
+                FilledButton(
+                  onPressed: () async {
+                    final id =
+                        await addSpeciesSheet(context, ref.read(repoProvider));
+                    invalidateSpeciesCaches(ref);
+                    if (id != null && mounted) setState(() => _expanded = id);
+                  },
+                  child: const Text('+ Add Species'),
                 ),
-            ],
-          );
-        },
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _SpeciesTile extends ConsumerWidget {
+class _ExpandedSpecies extends ConsumerWidget {
   final Species species;
   final List<Mutation> mutations;
 
-  const _SpeciesTile({required this.species, required this.mutations});
+  const _ExpandedSpecies({required this.species, required this.mutations});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = species;
-    final muts = mutations;
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final repo = ref.read(repoProvider);
 
     Future<void> addMutation() async {
       final name = await promptText(context,
           title: 'New mutation for ${s.name}', label: 'Mutation name');
       if (name == null) return;
-      await ref.read(repoProvider).addMutation(s.id!, name);
+      await repo.addMutation(s.id!, name);
       invalidateSpeciesCaches(ref);
     }
 
     Future<void> deleteMutation(Mutation m) async {
-      if (await ref.read(repoProvider).mutationInUse(m.id!)) {
+      if (await repo.mutationInUse(m.id!)) {
         if (context.mounted) {
           snack(context,
               'This mutation is used by some birds, so it cannot be deleted.');
         }
         return;
       }
-      await ref.read(repoProvider).deleteMutation(m.id!);
+      if (!context.mounted) return;
+      final ok = await confirm(
+        context,
+        title: 'Delete ${m.name}?',
+        message: 'The mutation will be removed from ${s.name}.',
+        okText: 'Delete',
+      );
+      if (!ok) return;
+      await repo.deleteMutation(m.id!);
       invalidateSpeciesCaches(ref);
     }
 
     Future<void> editIncubation() async {
-      final text = await promptText(
+      final value = await promptText(
         context,
         title: 'Incubation days for ${s.name}',
         label: 'Days',
         initial: s.incubationDays.toString(),
       );
-      final days = int.tryParse(text ?? '');
+      final days = int.tryParse(value ?? '');
       if (days == null || days < 5 || days > 60) return;
-      await ref.read(repoProvider).updateSpecies(s.id!, s.name, days);
+      await repo.updateSpecies(s.id!, s.name, days);
       invalidateSpeciesCaches(ref);
     }
 
-    Future<void> deleteSpecies() async {
-      if (await ref.read(repoProvider).speciesInUse(s.id!)) {
-        if (context.mounted) {
-          snack(
-              context, 'Some birds use this species, so it cannot be deleted.');
-        }
+    Future<void> deleteSpecies(bool inUse) async {
+      if (inUse) {
+        snack(context, 'Some birds use this species, so it cannot be deleted.');
         return;
       }
-      if (!context.mounted) return;
       final ok = await confirm(
         context,
         title: 'Delete ${s.name}?',
@@ -123,44 +174,79 @@ class _SpeciesTile extends ConsumerWidget {
         okText: 'Delete',
       );
       if (!ok) return;
-      await ref.read(repoProvider).deleteSpecies(s.id!);
+      await repo.deleteSpecies(s.id!);
       invalidateSpeciesCaches(ref);
     }
 
-    return ExpansionTile(
-      title: Text(s.name),
-      subtitle: Text(
-          'Incubation ${s.incubationDays} days · ${muts.length} mutations'),
-      children: [
-        for (final m in muts)
-          ListTile(
-            dense: true,
-            title: Text(m.name),
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => deleteMutation(m),
-            ),
-          ),
-        ListTile(
-          dense: true,
-          leading: const Icon(Icons.add),
-          title: const Text('Add mutation'),
-          onTap: addMutation,
-        ),
-        ListTile(
-          dense: true,
-          leading: const Icon(Icons.timer_outlined),
-          title: const Text('Edit incubation days'),
-          onTap: editIncubation,
-        ),
-        ListTile(
-          dense: true,
-          leading: const Icon(Icons.delete_outline, color: Colors.red),
-          title:
-              const Text('Delete species', style: TextStyle(color: Colors.red)),
-          onTap: deleteSpecies,
-        ),
-      ],
+    Widget row(String title, String? sub, Widget trailing, VoidCallback onTap,
+        {Color? titleColor}) {
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(title, style: text.titleSmall?.copyWith(color: titleColor)),
+        subtitle: sub == null ? null : Text(sub),
+        trailing: trailing,
+        onTap: onTap,
+      );
+    }
+
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: FutureBuilder<List<Object>>(
+        future: Future.wait<Object>([
+          repo.birds(speciesId: s.id).then((l) => l.length),
+        ]),
+        builder: (context, snap) {
+          final birds = (snap.data?.first as int?) ?? 0;
+          final inUse = birds > 0;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${s.name} · expanded', style: text.titleLarge),
+              const SizedBox(height: 8),
+              Text(
+                '${s.incubationDays} incubation days · '
+                '${birds == 1 ? '1 bird' : '$birds birds'} in use',
+                style:
+                    text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 12),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: AppTagChip(label: 'Expanded'),
+              ),
+              const SizedBox(height: 8),
+              for (final m in mutations)
+                row(
+                  m.name,
+                  'Mutation',
+                  Icon(LucideIcons.trash2,
+                      size: 20, color: scheme.onSurfaceVariant),
+                  () => deleteMutation(m),
+                ),
+              row(
+                'Add Mutation',
+                null,
+                Icon(LucideIcons.plus, color: scheme.onSurfaceVariant),
+                addMutation,
+              ),
+              row(
+                'Edit incubation days',
+                '${s.incubationDays} days',
+                Icon(LucideIcons.chevronRight, color: scheme.onSurfaceVariant),
+                editIncubation,
+              ),
+              row(
+                'Delete Species',
+                inUse ? 'Blocked: species is in use' : 'Removes the species',
+                Icon(inUse ? LucideIcons.lock : LucideIcons.trash2,
+                    size: 20, color: scheme.onSurfaceVariant),
+                () => deleteSpecies(inUse),
+                titleColor: inUse ? null : scheme.error,
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
