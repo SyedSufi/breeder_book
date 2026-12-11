@@ -1,10 +1,7 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/constants.dart';
-import '../../../core/providers.dart';
 import '../../../core/services/app_prefs.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/lucide_icons.dart';
@@ -15,6 +12,7 @@ import '../../../core/widgets/section_chrome.dart';
 import '../../species/presentation/species_screen.dart';
 import '../../auth/presentation/account_card.dart';
 import 'appearance_card.dart';
+import 'backup_flow.dart';
 import 'cloud_backup_card.dart';
 import 'backup_providers.dart';
 
@@ -26,62 +24,15 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool _busy = false;
+  final bool _busy = false;
 
-  Future<void> _export() async {
-    setState(() => _busy = true);
-    try {
-      final file = await ref
-          .read(backupServiceProvider)
-          .createBackupFile(ref.read(repoProvider));
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        subject: '$kAppName backup',
-        text:
-            'Backup of my birds and photos. Keep this ZIP file safe (Drive / WhatsApp to yourself).',
+  void _export() => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const ExportBackupScreen()),
       );
-      await AppPrefs.markExported(DateTime.now());
-      if (mounted) setState(() {});
-    } catch (e) {
-      if (mounted) snack(context, 'Backup failed: $e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
 
-  Future<void> _import() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['zip', 'json'],
-    );
-    final path = result?.files.single.path;
-    if (path == null || !mounted) return;
-
-    final ok = await confirm(
-      context,
-      title: 'Restore backup?',
-      message:
-          'This REPLACES all birds, pairs and eggs currently in the app with the data from the backup file.',
-      okText: 'Restore',
-      destructive: true,
-    );
-    if (!ok || !mounted) return;
-
-    setState(() => _busy = true);
-    try {
-      await ref
-          .read(backupServiceProvider)
-          .restoreFromFile(ref.read(repoProvider), path);
-      invalidateAfterRestore(ref);
-      if (mounted) snack(context, 'Backup restored.');
-    } on FormatException catch (e) {
-      if (mounted) snack(context, e.message);
-    } catch (e) {
-      if (mounted) snack(context, 'Restore failed: $e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  void _import() => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const RestoreBackupScreen()),
+      );
 
   @override
   Widget build(BuildContext context) {

@@ -12,6 +12,27 @@ import 'photo_store.dart';
 
 /// Creates ZIP backups containing the database JSON and available bird photos.
 /// Legacy JSON-only backups remain supported for restore.
+/// What a backup file contains, read without touching any local data.
+class BackupPreview {
+  final String fileName;
+  final DateTime? exportedAt;
+  final int schema;
+  final int birds;
+  final int pairs;
+  final int eggs;
+  final bool hasPhotos;
+
+  const BackupPreview({
+    required this.fileName,
+    required this.exportedAt,
+    required this.schema,
+    required this.birds,
+    required this.pairs,
+    required this.eggs,
+    required this.hasPhotos,
+  });
+}
+
 class BackupService {
   static const _manifestName = 'backup.json';
 
@@ -102,11 +123,55 @@ class BackupService {
     }
   }
 
+  /// Validates a backup file and reports what it holds. Throws the same
+  /// [FormatException]s as [restoreFromFile]; changes nothing.
+  Future<BackupPreview> inspectFile(String path) async {
+    final file = File(path);
+    final isZip = p.extension(path).toLowerCase() == '.zip';
+    var hasPhotos = false;
+    String text;
+    if (isZip) {
+      Archive archive;
+      try {
+        archive = ZipDecoder().decodeBytes(await file.readAsBytes());
+      } catch (_) {
+        throw const FormatException('This ZIP file is not a valid backup.');
+      }
+      final manifests = archive.files
+          .where((e) => e.isFile && e.name == _manifestName)
+          .toList();
+      final bytes = manifests.length == 1 ? manifests.single.readBytes() : null;
+      if (bytes == null) {
+        throw const FormatException('Backup file is damaged (no data found).');
+      }
+      text = utf8.decode(bytes);
+      hasPhotos = archive.files
+          .any((e) => e.isFile && e.name.startsWith('photos/'));
+    } else {
+      text = await file.readAsString();
+    }
+    final payload = _decodePayload(text);
+    final tables = Map<String, dynamic>.from(payload['tables'] as Map);
+    int count(String t) => (tables[t] as List?)?.length ?? 0;
+    return BackupPreview(
+      fileName: p.basename(path),
+      exportedAt: DateTime.tryParse('${payload['exported_at'] ?? ''}'),
+      schema: payload['schema'] as int,
+      birds: count('birds'),
+      pairs: count('pairs'),
+      eggs: count('eggs'),
+      hasPhotos: hasPhotos,
+    );
+  }
+
   Future<void> _restoreJson(Repo repo, String text) async {
     await repo.restoreAll(_decodeTables(text));
   }
 
-  Map<String, dynamic> _decodeTables(String text) {
+  Map<String, dynamic> _decodeTables(String text) =>
+      Map<String, dynamic>.from(_decodePayload(text)['tables'] as Map);
+
+  Map<String, dynamic> _decodePayload(String text) {
     dynamic data;
     try {
       data = jsonDecode(text);
@@ -125,7 +190,7 @@ class BackupService {
     if (tables is! Map) {
       throw const FormatException('Backup file is damaged (no data found).');
     }
-    return Map<String, dynamic>.from(tables);
+    return Map<String, dynamic>.from(data);
   }
 
   static bool _isSafeFileName(String name) =>
