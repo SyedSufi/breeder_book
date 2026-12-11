@@ -7,7 +7,7 @@ import '../models/models.dart';
 import '../services/photo_store.dart';
 import '../theme/app_theme.dart';
 import '../utils.dart';
-import 'pill_chrome.dart';
+import 'app_chrome.dart';
 
 Color genderColor(String gender) {
   switch (gender) {
@@ -528,7 +528,7 @@ class _BirdPickerSheetState extends State<_BirdPickerSheet> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: PillSearchField(
+              child: AppSearchField(
                 hintText: 'Search ...',
                 onChanged: (v) => setState(() {
                   _query = v;
@@ -569,7 +569,7 @@ class _BirdPickerSheetState extends State<_BirdPickerSheet> {
   }
 }
 
-/// Soft white surface card used for list rows and settings blocks.
+/// White surface card with a 1 px border (Figma "Bird row" / list cards).
 class AppSurfaceCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? margin;
@@ -587,67 +587,80 @@ class AppSurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(AppRadii.lg);
-    Widget content =
+    final radius = BorderRadius.circular(16);
+    final content =
         padding == null ? child : Padding(padding: padding!, child: child);
-
-    content = Material(
-      color: scheme.surface,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? content
-          : InkWell(onTap: onTap, borderRadius: radius, child: content),
-    );
 
     return Container(
       margin: margin ?? EdgeInsets.zero,
       decoration: BoxDecoration(
         borderRadius: radius,
         border: Border.all(color: Theme.of(context).dividerColor),
-        boxShadow: AppShadows.md(scheme.onSurface),
       ),
-      child: content,
+      child: Material(
+        color: scheme.surface,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null
+            ? content
+            : InkWell(onTap: onTap, borderRadius: radius, child: content),
+      ),
     );
   }
 }
 
-/// Centered empty-state block for list screens.
+/// Empty state from the design: 96 px pale tile with an icon, bold title,
+/// muted message and an optional text action.
 class EmptyState extends StatelessWidget {
   final IconData icon;
+  final String? title;
   final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
-  const EmptyState({super.key, required this.icon, required this.message});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.title,
+    this.actionLabel,
+    this.onAction,
+  });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer.withValues(alpha: 0.55),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 40, color: scheme.primary),
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 48),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer,
+              borderRadius: BorderRadius.circular(32),
             ),
+            child: Icon(icon, size: 48, color: scheme.primary),
+          ),
+          const SizedBox(height: 16),
+          if (title != null) ...[
+            Text(title!,
+                textAlign: TextAlign.center, style: text.headlineSmall),
             const SizedBox(height: 16),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-            ),
           ],
-        ),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          if (actionLabel != null) ...[
+            const SizedBox(height: 16),
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
       ),
     );
   }
@@ -689,28 +702,30 @@ class ErrorState extends StatelessWidget {
   }
 }
 
-/// Small coloured chip used for status labels.
+/// Status label. Default is the Figma pale/dark chip; pass [color] only for a
+/// tinted semantic chip (e.g. gender).
 class StatusChip extends StatelessWidget {
   final String text;
-  final Color color;
+  final Color? color;
 
-  const StatusChip({super.key, required this.text, required this.color});
+  const StatusChip({super.key, required this.text, this.color});
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final bg = color == null
+        ? scheme.primaryContainer
+        : color!.withValues(alpha: 0.12);
+    final ink = color ?? scheme.onPrimaryContainer;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        color: bg,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
       ),
       child: Text(
         text,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: ink),
       ),
     );
   }

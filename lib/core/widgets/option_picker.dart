@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_motion.dart';
-import 'pill_chrome.dart';
+import 'app_chrome.dart';
 
 export 'form_fields.dart' show PickerFormField;
 
@@ -90,7 +90,7 @@ class _OptionPickerScreenState<T> extends State<OptionPickerScreen<T>> {
           if (widget.searchable)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: PillSearchField(
+              child: AppSearchField(
                 hintText: widget.searchHint,
                 onChanged: (v) => setState(() => _query = v),
               ),
