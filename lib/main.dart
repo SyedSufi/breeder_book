@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,6 +12,9 @@ import 'core/services/photo_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Phone layout only: keep portrait even when auto-rotate is on.
+  await SystemChrome.setPreferredOrientations(
+      const [DeviceOrientation.portraitUp]);
   await PhotoStore.init();
   await AppPrefs.init();
   await AppDatabase.instance.db; // open (and create/migrate) the database
