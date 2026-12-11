@@ -63,6 +63,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       message:
           'This REPLACES all birds, pairs and eggs currently in the app with the data from the backup file.',
       okText: 'Restore',
+      destructive: true,
     );
     if (!ok || !mounted) return;
 

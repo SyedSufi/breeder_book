@@ -357,29 +357,55 @@ class _PromptSheetState extends State<_PromptSheet> {
 }
 
 /// Yes/no question in a bottom sheet. Dismissing it counts as "no".
+/// [destructive] stacks a red primary button above a pale "keep" button, as
+/// in the design's Delete / Discard screens.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
   required String message,
   String okText = 'OK',
+  String cancelText = 'Cancel',
+  bool destructive = false,
 }) async {
   final result = await showAppSheet<bool>(
     context,
-    builder: (ctx) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SheetTitle(title),
-        const SizedBox(height: 10),
-        Text(message, style: Theme.of(ctx).textTheme.bodyLarge),
-        const SizedBox(height: 20),
-        _SheetButtons(
-          okText: okText,
-          onCancel: () => Navigator.pop(ctx, false),
-          onOk: () => Navigator.pop(ctx, true),
-        ),
-      ],
-    ),
+    builder: (ctx) {
+      final scheme = Theme.of(ctx).colorScheme;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SheetTitle(title),
+          const SizedBox(height: 10),
+          Text(message, style: Theme.of(ctx).textTheme.bodyLarge),
+          const SizedBox(height: 20),
+          if (destructive) ...[
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: scheme.error,
+                foregroundColor: scheme.onError,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(okText),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: scheme.primaryContainer,
+                foregroundColor: scheme.onPrimaryContainer,
+              ),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(cancelText),
+            ),
+          ] else
+            _SheetButtons(
+              okText: okText,
+              onCancel: () => Navigator.pop(ctx, false),
+              onOk: () => Navigator.pop(ctx, true),
+            ),
+        ],
+      );
+    },
   );
   return result ?? false;
 }

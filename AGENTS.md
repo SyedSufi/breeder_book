@@ -36,6 +36,12 @@ Accounts (Supabase, optional): keys are NOT in git. Copy `env.example.json` to `
 `flutter run --dart-define-from-file=env.json` (same flag for `flutter build apk --release`). Only the publishable/anon key
 goes in the app; never the secret/service_role key. Without keys the app stays fully offline.
 
+UI follows the Figma file "Bird Mvp" (pages 04 core screens, 05 UI states, 02 design system). Tokens live in
+`lib/core/theme/app_colors.dart` / `app_theme.dart`, shared pieces in `lib/core/widgets/app_chrome.dart`,
+`form_fields.dart`, `helpers.dart` (sheets). Font Inter and Lucide icons are bundled in `assets/fonts` (no packages).
+All popups are bottom sheets (`showAppSheet`, `showOptionSheet`, `confirm`); do not add dialogs or popup menus.
+Figma has no dark theme, so dark colours are derived from the same teal family.
+
 Known version-drift spots:
 - `DropdownButtonFormField(value: ...)` may be deprecated in newer Flutter; keep controlled `value` when State owns selection.
 - `share_plus` is pinned (`Share.shareXFiles`). Newer majors changed the API; only upgrade deliberately.

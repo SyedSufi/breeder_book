@@ -126,9 +126,11 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
     if (_signature() != _initialSig) {
       final leave = await confirm(
         context,
-        title: _isEdit ? 'Leave Edit Bird?' : 'Leave Add Bird?',
-        message: 'Your changes have not been saved and will be lost.',
-        okText: 'Leave',
+        title: 'Discard unsaved changes?',
+        message: 'This bird has not been saved. Leaving will discard your entry and any draft photo.',
+        okText: 'Discard Changes',
+        cancelText: 'Keep Editing',
+        destructive: true,
       );
       if (!leave || !mounted) return;
     }

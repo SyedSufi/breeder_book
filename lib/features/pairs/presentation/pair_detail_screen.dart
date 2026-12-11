@@ -103,6 +103,7 @@ class _PairDetailBody extends ConsumerWidget {
         message:
             'This deletes the pair with all its rounds and eggs. The chicks you already saved as birds are kept.',
         okText: 'Delete',
+        destructive: true,
       );
       if (!ok) return;
       await ref.read(repoProvider).deletePair(pairId);
@@ -133,6 +134,7 @@ class _PairDetailBody extends ConsumerWidget {
         title: 'Delete this round?',
         message: 'All eggs in this round will be deleted.',
         okText: 'Delete',
+        destructive: true,
       );
       if (!ok) return;
       await ref.read(repoProvider).deleteClutch(c.id!);
@@ -200,6 +202,7 @@ class _PairDetailBody extends ConsumerWidget {
         title: 'Delete egg?',
         message: 'The egg record will be removed.',
         okText: 'Delete',
+        destructive: true,
       );
       if (!ok) return;
       await ref.read(repoProvider).deleteEgg(e.id!);

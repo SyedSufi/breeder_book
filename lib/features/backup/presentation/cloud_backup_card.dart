@@ -54,6 +54,7 @@ class _CloudBackupCardState extends ConsumerState<CloudBackupCard> {
                   'Your cloud backup (${_when(info.createdAt)}) has ${info.birds} birds. '
                   'This phone has $local birds. Backing up replaces the cloud copy with this phone\'s data.',
               okText: 'Replace',
+              destructive: true,
             );
             if (!ok) return;
           }
@@ -78,6 +79,7 @@ class _CloudBackupCardState extends ConsumerState<CloudBackupCard> {
               'This REPLACES all birds, pairs and eggs on this phone with the cloud backup from ${_when(info.createdAt)} '
               '(${info.birds} birds). Photos on this phone are not changed.',
           okText: 'Restore',
+          destructive: true,
         );
         if (!ok) return;
         await service.restore(ref.read(repoProvider));

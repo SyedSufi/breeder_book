@@ -110,6 +110,7 @@ class _DetailBody extends ConsumerWidget {
       message:
           'Delete ${bird.label}? Its chicks keep this ring number as their parent text. This cannot be undone.',
       okText: 'Delete',
+      destructive: true,
     );
     if (!ok) return;
     await ref.read(repoProvider).deleteBird(bird.id!);

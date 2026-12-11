@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_motion.dart';
+import '../theme/lucide_icons.dart';
 import 'app_chrome.dart';
 
 export 'form_fields.dart' show PickerFormField;
@@ -84,40 +85,46 @@ class _OptionPickerScreenState<T> extends State<OptionPickerScreen<T>> {
     final list = _filtered;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
-      body: Column(
-        children: [
-          if (widget.searchable)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: AppSearchField(
-                hintText: widget.searchHint,
-                onChanged: (v) => setState(() => _query = v),
-              ),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AppPageHeader(
+              title: widget.title,
+              onBack: () => Navigator.maybePop(context),
             ),
-          Expanded(
-            child: list.isEmpty
-                ? const Center(child: Text('No matches'))
-                : ListView.builder(
-                    itemCount: list.length,
-                    itemBuilder: (context, i) {
-                      final o = list[i];
-                      final selected = _isSelected(o);
-                      return ListTile(
-                        title: Text(o.label),
-                        selected: selected,
-                        selectedTileColor:
-                            scheme.primaryContainer.withValues(alpha: 0.45),
-                        trailing: selected
-                            ? Icon(Icons.check, color: scheme.primary)
-                            : null,
-                        onTap: () =>
-                            Navigator.pop(context, OptionPick<T>(o.value)),
-                      );
-                    },
-                  ),
-          ),
-        ],
+            if (widget.searchable)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: AppSearchField(
+                  hintText: widget.searchHint,
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+              ),
+            Expanded(
+              child: list.isEmpty
+                  ? const Center(child: Text('No matches'))
+                  : ListView.builder(
+                      itemCount: list.length,
+                      itemBuilder: (context, i) {
+                        final o = list[i];
+                        final selected = _isSelected(o);
+                        return ListTile(
+                          title: Text(o.label),
+                          selected: selected,
+                          selectedTileColor:
+                              scheme.primaryContainer.withValues(alpha: 0.45),
+                          trailing: selected
+                              ? Icon(LucideIcons.check, color: scheme.primary)
+                              : null,
+                          onTap: () =>
+                              Navigator.pop(context, OptionPick<T>(o.value)),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

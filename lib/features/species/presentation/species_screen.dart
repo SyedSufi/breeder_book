@@ -143,6 +143,7 @@ class _ExpandedSpecies extends ConsumerWidget {
         title: 'Delete ${m.name}?',
         message: 'The mutation will be removed from ${s.name}.',
         okText: 'Delete',
+        destructive: true,
       );
       if (!ok) return;
       await repo.deleteMutation(m.id!);
@@ -172,6 +173,7 @@ class _ExpandedSpecies extends ConsumerWidget {
         title: 'Delete ${s.name}?',
         message: 'The species and its mutations will be removed.',
         okText: 'Delete',
+        destructive: true,
       );
       if (!ok) return;
       await repo.deleteSpecies(s.id!);
