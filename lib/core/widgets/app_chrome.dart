@@ -273,6 +273,7 @@ class AppSearchField extends StatelessWidget {
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
+                constraints: const BoxConstraints(),
                 contentPadding: EdgeInsets.zero,
                 hintText: hintText,
               ),
@@ -292,19 +293,30 @@ class AppNotice extends StatelessWidget {
   /// Warm variant for warnings (amber), pale teal otherwise.
   final bool warning;
 
+  /// Red variant for errors ("Check 2 required fields").
+  final bool error;
+
   const AppNotice({
     super.key,
     required this.message,
     this.icon = LucideIcons.info,
     this.warning = false,
+    this.error = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final bg = warning ? scheme.tertiaryContainer : scheme.primaryContainer;
-    final ink =
-        warning ? scheme.onTertiaryContainer : scheme.onPrimaryContainer;
+    final bg = error
+        ? scheme.errorContainer
+        : warning
+            ? scheme.tertiaryContainer
+            : scheme.primaryContainer;
+    final ink = error
+        ? scheme.onErrorContainer
+        : warning
+            ? scheme.onTertiaryContainer
+            : scheme.onPrimaryContainer;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),

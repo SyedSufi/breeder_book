@@ -201,6 +201,7 @@ ThemeData _build(ColorScheme scheme, Brightness brightness) {
       hintStyle: t(14, FontWeight.w400, color: scheme.onSurfaceVariant),
       labelStyle: t(14, FontWeight.w400, color: scheme.onSurfaceVariant),
       errorStyle: t(12, FontWeight.w400, color: scheme.error),
+      constraints: const BoxConstraints(minHeight: 52),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
     ),
     cardTheme: CardThemeData(

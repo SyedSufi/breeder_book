@@ -19,7 +19,9 @@ abstract final class AppColors {
   static const Color muted = Color(0xFFE8F2ED); // color/pale
   static const Color mutedForeground = Color(0xFF657573); // color/muted
   static const Color border = Color(0xFFE1EAE6); // color/border
-  static const Color destructive = Color(0xFFDC2626);
+  static const Color destructive = Color(0xFFB73D3A); // color/error
+  static const Color errorBackground =
+      Color(0xFFFCECE9); // color/errorbackground
   static const Color onDestructive = Color(0xFFFFFFFF);
   static const Color ring = Color(0xFF087F78);
 
@@ -35,6 +37,8 @@ abstract final class AppColors {
   static const Color darkPrimaryDark = Color(0xFF9EE6DF);
   static const Color darkSecondary = Color(0xFF5EEAD4);
   static const Color darkAccent = Color(0xFFFBBF24);
+  static const Color darkError = Color(0xFFFF9A94);
+  static const Color darkErrorBackground = Color(0xFF3A1D1C);
 
   /// Aliases used by shell / older call sites.
   static const Color surface = card;
@@ -58,6 +62,8 @@ abstract final class AppColors {
       onTertiaryContainer: Color(0xFF78350F),
       error: destructive,
       onError: onDestructive,
+      errorContainer: errorBackground,
+      onErrorContainer: destructive,
       surface: card,
       onSurface: foreground,
       onSurfaceVariant: mutedForeground,
@@ -87,8 +93,10 @@ abstract final class AppColors {
       onTertiary: Color(0xFF451A03),
       tertiaryContainer: Color(0xFF92400E),
       onTertiaryContainer: Color(0xFFFEF3C7),
-      error: destructive,
-      onError: onDestructive,
+      error: darkError,
+      onError: Color(0xFF3A1D1C),
+      errorContainer: darkErrorBackground,
+      onErrorContainer: darkError,
       surface: darkCard,
       onSurface: darkForeground,
       onSurfaceVariant: darkMutedForeground,
