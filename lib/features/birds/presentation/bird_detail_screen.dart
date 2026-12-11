@@ -144,6 +144,11 @@ class _DetailBody extends ConsumerWidget {
           StatusChip(text: cap(b.status)),
         ],
       ),
+      if (children.isNotEmpty)
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: AppTagChip(label: 'Registered ancestor'),
+        ),
       if (subtitle.isNotEmpty) Text(subtitle, style: text.bodyMedium),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,

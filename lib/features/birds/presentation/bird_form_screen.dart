@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -12,11 +13,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/lucide_icons.dart';
 import '../../../core/utils.dart';
 import '../../../core/widgets/app_chrome.dart';
+import '../../../core/widgets/bird_row.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/helpers.dart';
 import '../../../core/widgets/option_picker.dart';
 import '../../../core/widgets/section_chrome.dart';
 import '../../species/presentation/species_providers.dart';
+import 'bird_detail_screen.dart';
 import 'birds_providers.dart';
 
 /// Add or edit a bird.
@@ -62,6 +65,7 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
   Bird? _mother;
   bool _loading = true;
   bool _saving = false;
+  bool _saveFailed = false;
   int? _ringYear;
   bool _manualParents = false;
   int _errorCount = 0;
@@ -277,6 +281,42 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
       final name = await PhotoStore.pick(source);
       if (name == null || !mounted) return;
       setState(() => _b.photoFile = name);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      final denied = e.code.contains('denied') || e.code.contains('access');
+      if (!denied) {
+        snack(context, 'Could not get the photo: ${e.message ?? e.code}');
+        return;
+      }
+      final camera = source == ImageSource.camera;
+      final again = await showAppSheet<bool>(
+        context,
+        builder: (ctx) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(camera ? 'Camera access is off' : 'Photo access is off',
+                style: Theme.of(ctx).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(
+              '$kAppName can still save your bird without a photo. '
+              '${camera ? 'You can choose an existing image instead, or allow the camera in Android Settings > Apps > $kAppName > Permissions.' : 'Allow photo access in Android Settings > Apps > $kAppName > Permissions.'}',
+              style: Theme.of(ctx).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 16),
+            if (camera)
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Choose Gallery'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Continue without photo'),
+            ),
+          ],
+        ),
+      );
+      if (again == true && mounted) _pickPhoto(ImageSource.gallery);
     } catch (e) {
       if (mounted) snack(context, 'Could not get the photo: $e');
     }
@@ -298,23 +338,34 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
       setState(() => _errorCount = missing == 0 ? 1 : missing);
       return;
     }
-    if (_errorCount != 0) setState(() => _errorCount = 0);
+    if (_errorCount != 0 || _saveFailed) {
+      setState(() {
+        _errorCount = 0;
+        _saveFailed = false;
+      });
+    }
 
     final ring = _ring.text.trim();
     final year = _ringYear;
     final repo = ref.read(repoProvider);
 
-    final duplicate = await repo.ringExists(ring, year, excludeId: _b.id);
-    if (duplicate) {
+    final duplicateId =
+        await repo.existingBirdIdByRing(ring, year, excludeId: _b.id);
+    if (duplicateId != null) {
+      final existing = await repo.getBird(duplicateId);
       if (!mounted) return;
-      final ok = await confirm(
-        context,
-        title: 'Ring number already exists',
-        message:
-            'A bird with ring $ring${year == null ? '' : ' ($year)'} is already saved. Save anyway?',
-        okText: 'Save anyway',
-      );
-      if (!ok) return;
+      if (existing != null) {
+        final choice = await showAppSheet<String>(
+          context,
+          builder: (ctx) => _DuplicateSheet(existing: existing),
+        );
+        if (choice == 'review' && mounted) {
+          await Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => BirdDetailScreen(birdId: duplicateId)));
+          return;
+        }
+        if (choice != 'save') return;
+      }
     }
 
     setState(() => _saving = true);
@@ -332,8 +383,10 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
       Navigator.pop(context, id);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _saving = false);
-      snack(context, 'Could not save: $e');
+      setState(() {
+        _saving = false;
+        _saveFailed = true;
+      });
     }
   }
 
@@ -380,6 +433,16 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                         'Check $_errorCount required ${_errorCount == 1 ? 'field' : 'fields'}. Nothing has been saved.',
                   ),
                 ),
+              if (_saveFailed)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: AppNotice(
+                    error: true,
+                    icon: LucideIcons.circleAlert,
+                    message:
+                        "Couldn't save the bird. Your entries are still here. Check device storage, then retry. No partial bird record was created.",
+                  ),
+                ),
               Expanded(
                 child: _loading
                     ? const AppLoadingBody()
@@ -398,11 +461,17 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                 children: [
                   FilledButton(
                     onPressed: (_saving || _loading) ? null : _save,
-                    child: Text(widget.saveLabel ?? 'Save Bird'),
+                    child: Text(_saveFailed
+                        ? 'Retry Save'
+                        : widget.saveLabel ?? 'Save Bird'),
                   ),
                   TextButton(
-                    onPressed: _leave,
-                    child: Text(widget.cancelLabel ?? 'Cancel'),
+                    onPressed: _saveFailed
+                        ? () => setState(() => _saveFailed = false)
+                        : _leave,
+                    child: Text(_saveFailed
+                        ? 'Keep editing'
+                        : widget.cancelLabel ?? 'Cancel'),
                   ),
                 ],
               ),
@@ -620,6 +689,59 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
           label: 'Notes',
           hint: 'Add observations (optional)',
           maxLines: 3,
+        ),
+      ],
+    );
+  }
+}
+
+/// "This ring and year already exist": a warning, never a hard block.
+class _DuplicateSheet extends StatelessWidget {
+  final Bird existing;
+
+  const _DuplicateSheet({required this.existing});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('This ring and year already exist',
+            style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 12),
+        AppNotice(
+          warning: true,
+          message:
+              '${existing.ringYearLabel} matches an existing bird. Check before saving a separate record.',
+        ),
+        const SizedBox(height: 12),
+        BirdRow(bird: existing, onTap: () {}),
+        const SizedBox(height: 12),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: scheme.primaryContainer,
+            foregroundColor: scheme.onPrimaryContainer,
+          ),
+          onPressed: () => Navigator.pop(context, 'review'),
+          child: const Text('Review existing bird'),
+        ),
+        const SizedBox(height: 8),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, 'save'),
+          child: const Text('Save Anyway'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, 'edit'),
+          child: const Text('Cancel — edit my entry'),
+        ),
+        Text(
+          'Warning, not a hard block. Save Anyway keeps the entered values and does not overwrite the existing bird.',
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
     );

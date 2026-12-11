@@ -227,6 +227,12 @@ class Repo {
   }
 
   Future<bool> ringExists(String ringNo, int? ringYear,
+          {int? excludeId}) async =>
+      await existingBirdIdByRing(ringNo, ringYear, excludeId: excludeId) !=
+      null;
+
+  /// Id of a bird with the same ring + year, or null.
+  Future<int?> existingBirdIdByRing(String ringNo, int? ringYear,
       {int? excludeId}) async {
     final db = await _db;
     final where = StringBuffer('LOWER(ring_no) = LOWER(?)');
@@ -248,7 +254,7 @@ class Repo {
       whereArgs: args,
       limit: 1,
     );
-    return rows.isNotEmpty;
+    return rows.isEmpty ? null : rows.first['id'] as int;
   }
 
   /// Deletes a bird but keeps its descendants' pedigree text: the deleted

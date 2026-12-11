@@ -739,33 +739,61 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Friendly load-error body with an optional retry button.
+/// Friendly load-error body (Figma "Records unavailable"): never implies
+/// data was lost; optional retry and "restore a backup" actions.
 class ErrorState extends StatelessWidget {
   final VoidCallback? onRetry;
+  final VoidCallback? onRestore;
 
-  const ErrorState({super.key, this.onRetry});
+  const ErrorState({super.key, this.onRetry, this.onRestore});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline, size: 48, color: scheme.error),
-            const SizedBox(height: 12),
-            Text(
-              'Something went wrong while loading. Your data is safe.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Icon(LucideIcons.database, size: 40, color: scheme.primary),
             ),
+            const SizedBox(height: 16),
+            Text(
+              "Couldn't open your record book",
+              textAlign: TextAlign.center,
+              style: text.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your data has not been deleted. Close and reopen the app, or try loading again.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            if (onRestore != null) ...[
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: scheme.primaryContainer,
+                  foregroundColor: scheme.onPrimaryContainer,
+                ),
+                onPressed: onRestore,
+                child: const Text('Choose a backup to restore'),
+              ),
+            ],
             if (onRetry != null) ...[
               const SizedBox(height: 12),
-              FilledButton.tonal(
+              FilledButton(
                 onPressed: onRetry,
-                child: const Text('Try again'),
+                child: const Text('Retry Loading'),
               ),
             ],
           ],

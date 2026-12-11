@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../backup/presentation/backup_flow.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants.dart';
@@ -143,7 +144,11 @@ class _BirdsListScreenState extends ConsumerState<BirdsListScreen> {
 
     if (failed) {
       children
-          .add(ErrorState(onRetry: () => ref.invalidate(birdsListProvider)));
+          .add(ErrorState(
+        onRetry: () => ref.invalidate(birdsListProvider),
+        onRestore: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const RestoreBackupScreen())),
+      ));
     } else if (loading) {
       children.add(const AppSkeletonList());
     } else if (isEmptyApp) {
