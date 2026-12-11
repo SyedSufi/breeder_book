@@ -9,6 +9,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/widgets/helpers.dart';
 import '../../../core/widgets/section_chrome.dart';
 import '../../species/presentation/species_screen.dart';
+import '../../auth/presentation/account_card.dart';
 import 'backup_providers.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -134,6 +135,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 14),
+              const AccountCard(),
+              const SizedBox(height: 14),
               AppSurfaceCard(
                 child: Column(
                   children: [
@@ -187,8 +190,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     color: scheme.onSurfaceVariant,
                   ),
                   title: const Text(kAppName),
-                  subtitle: const Text(
-                      'Version 0.1.0 (MVP).'),
+                  subtitle: const Text('Version 0.1.0 (MVP).'),
                 ),
               ),
             ],

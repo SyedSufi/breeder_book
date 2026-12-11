@@ -28,4 +28,12 @@ void main() {
     expect(isDueSoon(null, now: now), isFalse);
     expect(daysUntil('2026-03-10', now: now), 0);
   });
+
+  test('isValidEmail accepts normal emails only', () {
+    expect(isValidEmail('a@b.com'), isTrue);
+    expect(isValidEmail(' ali@birds.pk '), isTrue);
+    expect(isValidEmail('no-at.com'), isFalse);
+    expect(isValidEmail('a@b'), isFalse);
+    expect(isValidEmail(''), isFalse);
+  });
 }

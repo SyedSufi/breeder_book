@@ -18,6 +18,7 @@ dependencies:
   # 10.3.3+ uses flutter.compileSdkVersion (8.x hardcodes 34; breaks on Flutter 3.47+)
   file_picker: ^10.3.3
   share_plus: ^10.1.4
+  supabase_flutter: 2.18.4
 
 dev_dependencies:
   flutter_test:

@@ -32,6 +32,10 @@ Phase 0 (build/run scaffolding) is largely done:
 - Photos are still **not** in backup (Phase 1).
 - App icon / Play release signing not done yet.
 
+Accounts (Supabase, optional): keys are NOT in git. Copy `env.example.json` to `env.json` (gitignored), then run
+`flutter run --dart-define-from-file=env.json` (same flag for `flutter build apk --release`). Only the publishable/anon key
+goes in the app; never the secret/service_role key. Without keys the app stays fully offline.
+
 Known version-drift spots:
 - `DropdownButtonFormField(value: ...)` may be deprecated in newer Flutter; keep controlled `value` when State owns selection.
 - `share_plus` is pinned (`Share.shareXFiles`). Newer majors changed the API; only upgrade deliberately.

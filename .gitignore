@@ -76,3 +76,7 @@ Thumbs.db
 *.temp
 *.bak
 *~
+
+# Local Supabase keys (never commit; copy env.example.json to env.json)
+env.json
+*.env.json

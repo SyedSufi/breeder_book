@@ -70,3 +70,10 @@ bool isDueSoon(String? dueIso, {int withinDays = 3, DateTime? now}) {
   final days = daysUntil(dueIso, now: now);
   return days != null && days <= withinDays;
 }
+
+final RegExp _emailRe = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
+
+bool isValidEmail(String s) => _emailRe.hasMatch(s.trim());
+
+/// Minimum length only; Supabase enforces its own policy server-side.
+const int kMinPasswordLength = 8;
