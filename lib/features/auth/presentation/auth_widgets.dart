@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants.dart';
+import '../../../core/theme/lucide_icons.dart';
 import '../../../core/utils.dart';
 
 /// Shared layout for login / sign-up / forgot-password.
@@ -39,7 +40,7 @@ class AuthScaffold extends StatelessWidget {
                         color: scheme.primaryContainer,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.pets,
+                      child: Icon(LucideIcons.bird,
                           size: 36, color: scheme.onPrimaryContainer),
                     ),
                   ),
