@@ -168,7 +168,7 @@ class _DetailBody extends ConsumerWidget {
           Expanded(
             child: _Tile(
               value: age.isEmpty ? '—' : age,
-              label: age.isEmpty ? 'age' : 'age on ${shortDay(DateTime.now())}',
+              label: 'age',
             ),
           ),
           const SizedBox(width: 12),
@@ -294,21 +294,20 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final has = PhotoStore.exists(bird.photoFile);
+    final accent = speciesAccent(context, bird.speciesName);
     return Hero(
       tag: 'bird-avatar-${bird.id}',
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: AspectRatio(
-          aspectRatio: 360 / 252,
+          aspectRatio: 360 / 210,
           child: has
               ? Image.file(File(PhotoStore.pathOf(bird.photoFile!)),
                   fit: BoxFit.cover)
               : Container(
-                  color: scheme.primaryContainer,
-                  child:
-                      Icon(LucideIcons.bird, size: 72, color: scheme.primary),
+                  color: accent.withValues(alpha: 0.16),
+                  child: Icon(LucideIcons.bird, size: 72, color: accent),
                 ),
         ),
       ),
@@ -336,11 +335,15 @@ class _Tile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            value,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: text.titleLarge?.copyWith(color: scheme.onPrimaryContainer),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              maxLines: 1,
+              style:
+                  text.titleLarge?.copyWith(color: scheme.onPrimaryContainer),
+            ),
           ),
           const SizedBox(height: 4),
           Text(label,
