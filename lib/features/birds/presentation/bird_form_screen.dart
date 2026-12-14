@@ -461,7 +461,7 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                           itemCount: cards.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 28),
                           itemBuilder: (_, i) => cards[i],
                         ),
                       ),
@@ -614,11 +614,11 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
             ),
           ],
         ),
-        TextButton(
-          onPressed:
-              hasPhoto ? () => setState(() => _b.photoFile = null) : null,
-          child: const Text('Use default image'),
-        ),
+        if (hasPhoto)
+          TextButton(
+            onPressed: () => setState(() => _b.photoFile = null),
+            child: const Text('Remove photo'),
+          ),
       ],
     );
   }
@@ -636,7 +636,6 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
               ? 'Ring number is required.'
               : null,
         ),
-        const FieldHint('Ring and year identify your bird.'),
         AppSelectField<int?>(
           label: 'Ring year',
           value: _ringYear,
@@ -744,9 +743,6 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
               textCapitalization: TextCapitalization.characters,
             ),
         ],
-        const FieldHint(
-          'Manual parent rings display as “Not in list”. Leave blank for unknown “?”.',
-        ),
       ],
     );
   }

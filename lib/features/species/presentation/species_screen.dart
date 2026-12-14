@@ -40,35 +40,30 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
           (s) => s.id == _expanded,
           orElse: () => catalog.species.first,
         );
-        final others = catalog.species.where((s) => s.id != open.id).toList();
         final items = <Widget>[
-          _ExpandedSpecies(
-            species: open,
-            mutations:
-                catalog.mutations.where((m) => m.speciesId == open.id).toList(),
-          ),
-          if (others.isNotEmpty)
-            AppSurfaceCard(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                children: [
-                  for (final s in others)
-                    ListTile(
-                      title: Text(s.name),
-                      subtitle: Text('${s.incubationDays} days · '
-                          '${catalog.mutations.where((m) => m.speciesId == s.id).length} mutations · Expand'),
-                      trailing: Icon(LucideIcons.chevronRight,
-                          color: scheme.onSurfaceVariant),
-                      onTap: () => setState(() => _expanded = s.id),
-                    ),
-                ],
+          for (final s in catalog.species)
+            if (s.id == open.id)
+              _ExpandedSpecies(
+                species: s,
+                mutations: catalog.mutations
+                    .where((m) => m.speciesId == s.id)
+                    .toList(),
+              )
+            else
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                title: Text(s.name),
+                subtitle: Text('${s.incubationDays} days · '
+                    '${catalog.mutations.where((m) => m.speciesId == s.id).length} mutations'),
+                trailing: Icon(LucideIcons.chevronDown,
+                    color: scheme.onSurfaceVariant),
+                onTap: () => setState(() => _expanded = s.id),
               ),
-            ),
         ];
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 16),
+          separatorBuilder: (_, __) => const Divider(height: 1),
           itemBuilder: (_, i) => items[i],
         );
       },
@@ -189,8 +184,13 @@ class _ExpandedSpecies extends ConsumerWidget {
       );
     }
 
-    return AppSurfaceCard(
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: FutureBuilder<List<Object>>(
         future: Future.wait<Object>([
           repo.birds(speciesId: s.id).then((l) => l.length),
@@ -204,8 +204,8 @@ class _ExpandedSpecies extends ConsumerWidget {
               Text(s.name, style: text.titleLarge),
               const SizedBox(height: 8),
               Text(
-                '${s.incubationDays} incubation days · '
-                '${birds == 1 ? '1 bird' : '$birds birds'} in use',
+                '${s.incubationDays} days · '
+                '${birds == 1 ? '1 bird' : '$birds birds'}',
                 style:
                     text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
@@ -310,8 +310,7 @@ class _IncubationSheetState extends State<_IncubationSheet> {
           keyboardType: TextInputType.number,
           decoration: InputDecoration(
             labelText: 'Incubation days *',
-            helperText:
-                'Positive whole number of days. Controls computed expected hatch dates.',
+            helperText: 'Whole days, 5 to 60',
             errorText: _error,
             floatingLabelBehavior: FloatingLabelBehavior.always,
           ),
@@ -321,7 +320,7 @@ class _IncubationSheetState extends State<_IncubationSheet> {
         const AppNotice(
           warning: true,
           message:
-              'Expected hatch dates are calculated from this value, so existing eggs of this species will show updated dates.',
+              'Expected hatch dates of this species will update.',
         ),
         const SizedBox(height: 16),
         FilledButton(onPressed: _save, child: const Text('Save')),
