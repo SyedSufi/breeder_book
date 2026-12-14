@@ -142,57 +142,77 @@ class _PairDetailBody extends ConsumerWidget {
               onTap: () => flows.openBird(b.id!),
               child: BirdPhoto(bird: b, size: 56),
             );
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              photo(male),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      flows.pairNames,
-                      style: text.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        male?.speciesName ?? female?.speciesName,
-                        flows.pairCode,
-                      ].whereType<String>().join(' · '),
-                      style: muted,
-                    ),
-                  ],
+      return AppSurfaceCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                photo(male),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        flows.pairNames,
+                        style: text.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          male?.speciesName ?? female?.speciesName,
+                          flows.pairCode,
+                        ].whereType<String>().join(' · '),
+                        style: muted,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              photo(female),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  [
-                    if ((p.cage ?? '').isNotEmpty) p.cage!,
-                    if (p.startDate != null) showDate(p.startDate),
-                    if (p.endDate != null) 'ended ${showDate(p.endDate)}',
-                  ].join(' · '),
-                  style: muted,
+                const SizedBox(width: 12),
+                photo(female),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    [
+                      if ((p.cage ?? '').isNotEmpty) p.cage!,
+                      if (p.startDate != null) showDate(p.startDate),
+                      if (p.endDate != null) 'ended ${showDate(p.endDate)}',
+                    ].join(' · '),
+                    style: muted,
+                  ),
                 ),
-              ),
-              StatusChip(text: cap(p.status)),
-            ],
-          ),
-        ],
+                StatusChip(text: cap(p.status)),
+              ],
+            ),
+          ],
+        ),
       );
     }
 
+    Widget stat(String value, String label) => Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: scheme.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(value,
+                  style: text.titleLarge
+                      ?.copyWith(color: scheme.onPrimaryContainer)),
+              const SizedBox(height: 4),
+              Text(label, style: muted),
+            ],
+          ),
+        );
     String pct(int? v) => v == null ? '—' : '$v%';
 
     String inDays(int d) {
@@ -203,20 +223,32 @@ class _PairDetailBody extends ConsumerWidget {
 
     final items = <Widget>[
       pairHeader(),
-      Text(
-        [
-          eggs.length == 1 ? '1 egg' : '${eggs.length} eggs',
-          '$hatched hatched',
-          if (hatchRate != null) 'hatch rate ${pct(hatchRate)}',
-        ].join(' · '),
-        style: text.bodyLarge,
+      Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: stat('${eggs.length}', 'total eggs')),
+              const SizedBox(width: 12),
+              Expanded(child: stat('$fertile', 'fertile¹')),
+              const SizedBox(width: 12),
+              Expanded(child: stat('$infertile', 'infertile')),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(child: stat('$hatched', 'hatched')),
+              const SizedBox(width: 12),
+              Expanded(child: stat(pct(fertility), 'fertility¹')),
+              const SizedBox(width: 12),
+              Expanded(child: stat(pct(hatchRate), 'hatch rate²')),
+            ],
+          ),
+        ],
       ),
       Text(
-        [
-          if (fertility != null) 'Fertility $fertility%',
-          if (failed > 0) '$failed failed',
-          '${data.incubationDays}-day incubation',
-        ].join(' · '),
+        '${failed == 1 ? '1 failed egg' : '$failed failed eggs'} · '
+        '${data.speciesName ?? 'Incubation'}: ${data.incubationDays} days',
         style: muted,
       ),
       if (soonDue != null)
@@ -262,6 +294,11 @@ class _PairDetailBody extends ConsumerWidget {
           ),
           TextButton(onPressed: deletePair, child: const Text('Delete pair')),
         ],
+      ),
+      Text(
+        '¹ Fertile includes hatched eggs; fertility = fertile ÷ (fertile + infertile). '
+        '² Hatch rate = hatched ÷ fertile. Failed eggs are left out of both.',
+        style: muted,
       ),
     ];
 
