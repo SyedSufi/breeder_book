@@ -58,7 +58,6 @@ class BirdPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(AppRadii.md);
     if (PhotoStore.exists(bird.photoFile)) {
       return ClipRRect(
@@ -71,14 +70,15 @@ class BirdPhoto extends StatelessWidget {
         ),
       );
     }
+    final accent = speciesAccent(context, bird.speciesName);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: scheme.primaryContainer,
+        color: accent.withValues(alpha: 0.16),
         borderRadius: radius,
       ),
-      child: Icon(LucideIcons.bird, size: size * 0.5, color: scheme.primary),
+      child: Icon(LucideIcons.bird, size: size * 0.5, color: accent),
     );
   }
 }
@@ -704,7 +704,11 @@ class StatusChip extends StatelessWidget {
     final bg = color == null
         ? scheme.primaryContainer
         : color!.withValues(alpha: 0.12);
-    final ink = color ?? scheme.onPrimaryContainer;
+    // Lighten the accent on dark surfaces so the label stays readable.
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = color == null
+        ? scheme.onPrimaryContainer
+        : (dark ? Color.lerp(color, Colors.white, 0.45)! : color!);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -719,16 +723,36 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-Color birdStatusColor(String status) {
+/// Chip colour per bird status; null = the default brand teal (active).
+Color? birdStatusColor(String status) {
   switch (status) {
     case 'breeding':
-      // Semantic "in season" green — distinct from brand CTA depth.
-      return const Color(0xFF16A34A);
+      return const Color(0xFFD97706); // amber: in season
     case 'sold':
-      return Colors.orange;
+      return const Color(0xFF2563EB);
     case 'dead':
-      return Colors.red;
+      return const Color(0xFFB73D3A);
     default:
-      return Colors.blueGrey;
+      return null;
   }
+}
+
+/// Soft accent per species so lists are easier to scan. Stable: derived from
+/// the species name, never stored.
+Color speciesAccent(BuildContext context, String? name) {
+  if (name == null || name.isEmpty) return Theme.of(context).colorScheme.primary;
+  const palette = <Color>[
+    Color(0xFF16A34A),
+    Color(0xFF2563EB),
+    Color(0xFFD97706),
+    Color(0xFF9333EA),
+    Color(0xFFE11D48),
+    Color(0xFF0891B2),
+    Color(0xFF65A30D),
+  ];
+  var h = 0;
+  for (final c in name.toLowerCase().codeUnits) {
+    h = (h * 31 + c) & 0x7fffffff;
+  }
+  return palette[h % palette.length];
 }

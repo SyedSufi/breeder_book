@@ -62,7 +62,9 @@ class BirdRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: StatusChip(text: cap(bird.status)),
+                  child: StatusChip(
+                      text: cap(bird.status),
+                      color: birdStatusColor(bird.status)),
                 ),
               ],
             ),

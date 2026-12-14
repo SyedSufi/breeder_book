@@ -153,7 +153,7 @@ class _DetailBody extends ConsumerWidget {
               style: text.headlineMedium?.copyWith(fontSize: 28),
             ),
           ),
-          StatusChip(text: cap(b.status)),
+          StatusChip(text: cap(b.status), color: birdStatusColor(b.status)),
         ],
       ),
       if (children.isNotEmpty)
