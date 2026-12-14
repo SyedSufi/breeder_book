@@ -42,26 +42,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final exported = AppPrefs.lastExportAt;
 
-    Widget tile(String value, String label) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: scheme.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value,
-                    style: text.titleLarge
-                        ?.copyWith(color: scheme.onPrimaryContainer)),
-                const SizedBox(height: 4),
-                Text(label, style: muted),
-              ],
-            ),
-          ),
-        );
-
     String lastExport() {
       if (exported == null) return 'No export yet. Export a backup soon.';
       final days = DateTime.now().difference(exported).inDays;
@@ -74,36 +54,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
 
     final items = <Widget>[
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: scheme.primaryContainer,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Theme.of(context).dividerColor),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Your records live on this device', style: text.titleMedium),
-            const SizedBox(height: 12),
-            Icon(LucideIcons.databaseBackup,
-                size: 40, color: scheme.onSurfaceVariant),
-            const SizedBox(height: 12),
-            Text(
-              'No account required. Export a backup to protect against a lost or damaged phone.',
-              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
-      ),
-      Row(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          tile('${counts?['birds'] ?? '—'}', 'birds'),
-          const SizedBox(width: 12),
-          tile('${counts?['pairs'] ?? '—'}', 'pairs'),
-          const SizedBox(width: 12),
-          tile('${counts?['eggs'] ?? '—'}', 'eggs'),
+          Text(
+            '${counts?['birds'] ?? '—'} birds · ${counts?['pairs'] ?? '—'} pairs · ${counts?['eggs'] ?? '—'} eggs',
+            style: text.titleLarge,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Stored on this device. No account needed.',
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
         ],
       ),
       AppNotice(warning: true, message: lastExport()),

@@ -162,40 +162,29 @@ class _DetailBody extends ConsumerWidget {
           child: AppTagChip(label: 'Registered ancestor'),
         ),
       if (subtitle.isNotEmpty) Text(subtitle, style: text.bodyMedium),
-      Row(
+      Text(
+        [
+          if (age.isNotEmpty) age,
+          if ((b.cage ?? '').isNotEmpty) 'Cage ${b.cage}',
+          children.length == 1 ? '1 offspring' : '${children.length} offspring',
+        ].join(' · '),
+        style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+      ),
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: _Tile(
-              value: age.isEmpty ? '—' : age,
-              label: 'age',
-            ),
+          Text('Life record',
+              style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 12),
+          _RecordRow(
+            title: 'Hatched',
+            value: showDate(b.hatchDate),
           ),
-          const SizedBox(width: 12),
-          Expanded(child: _Tile(value: b.cage ?? '—', label: 'cage')),
-          const SizedBox(width: 12),
-          Expanded(
-              child: _Tile(value: '${children.length}', label: 'offspring')),
+          const Divider(height: 24),
+          _parentRow(context, 'Father', father, b.fatherRingNo),
+          const Divider(height: 24),
+          _parentRow(context, 'Mother', mother, b.motherRingNo),
         ],
-      ),
-      AppSurfaceCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Life record', style: text.titleMedium),
-            const SizedBox(height: 16),
-            _RecordRow(
-              title: 'Hatched',
-              value: showDate(b.hatchDate),
-              trailing: LucideIcons.calendar,
-            ),
-            const SizedBox(height: 16),
-            _parentRow(context, 'Father', father, b.fatherRingNo),
-            const SizedBox(height: 16),
-            _parentRow(context, 'Mother', mother, b.motherRingNo),
-          ],
-        ),
       ),
       Text('Pedigree · 3 generations', style: text.titleMedium),
       PedigreeTree(
@@ -205,29 +194,20 @@ class _DetailBody extends ConsumerWidget {
           }),
       Text('Offspring', style: text.titleMedium),
       if (children.isEmpty)
-        const AppSurfaceCard(
-          child: EmptyState(
-            icon: LucideIcons.egg,
-            title: 'No offspring recorded',
-            message:
-                'Linked chicks will appear here after they are saved from a breeding egg.',
-          ),
-        ),
+        Text('No offspring recorded yet.',
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
       for (final c in children)
         BirdRow(bird: c, onTap: () => _open(context, c.id!)),
       if ((b.notes ?? '').isNotEmpty)
-        AppSurfaceCard(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Notes', style: text.titleMedium),
-              const SizedBox(height: 12),
-              Text(b.notes!,
-                  style: text.bodyMedium
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
-            ],
-          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Notes',
+                style:
+                    text.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 8),
+            Text(b.notes!, style: text.bodyMedium),
+          ],
         ),
       TextButton(
         onPressed: () => _delete(context, ref),
@@ -310,45 +290,6 @@ class _Photo extends StatelessWidget {
                   child: Icon(LucideIcons.bird, size: 72, color: accent),
                 ),
         ),
-      ),
-    );
-  }
-}
-
-/// Pale metric tile: big value + small caption.
-class _Tile extends StatelessWidget {
-  final String value;
-  final String label;
-
-  const _Tile({required this.value, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              maxLines: 1,
-              style:
-                  text.titleLarge?.copyWith(color: scheme.onPrimaryContainer),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(label,
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-        ],
       ),
     );
   }
