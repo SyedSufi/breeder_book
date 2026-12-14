@@ -148,8 +148,8 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
         title: 'Discard unsaved changes?',
         message:
             'This bird has not been saved. Leaving will discard your entry and any draft photo.',
-        okText: 'Discard Changes',
-        cancelText: 'Keep Editing',
+        okText: 'Discard changes',
+        cancelText: 'Keep editing',
         destructive: true,
       );
       if (!leave || !mounted) return;
@@ -309,14 +309,14 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
             if (camera)
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Choose Gallery'),
+                child: const Text('Choose from gallery'),
               ),
             FilledButton(
               onPressed: () {
                 openAppSettings();
                 Navigator.pop(ctx, false);
               },
-              child: const Text('Open App Settings'),
+              child: const Text('Open app settings'),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -410,7 +410,7 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.title ?? (_isEdit ? 'Edit Bird' : 'Add Bird');
+    final title = widget.title ?? (_isEdit ? 'Edit bird' : 'Add bird');
     final cards = <Widget>[
       if (widget.notice != null) AppNotice(message: widget.notice!),
       _photoCard(),
@@ -486,8 +486,8 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                             ],
                           )
                         : Text(_saveFailed
-                            ? 'Retry Save'
-                            : widget.saveLabel ?? 'Save Bird'),
+                            ? 'Try again'
+                            : widget.saveLabel ?? 'Save bird'),
                   ),
                   TextButton(
                     onPressed: _saveFailed
@@ -543,13 +543,9 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            row('Take Photo', LucideIcons.camera, 'camera'),
-            row('Choose Gallery', LucideIcons.image, 'gallery'),
+            row('Take photo', LucideIcons.camera, 'camera'),
+            row('Choose from gallery', LucideIcons.image, 'gallery'),
             row('Remove', LucideIcons.trash2, 'remove', danger: true),
-            const AppNotice(
-              message:
-                  'A new photo is applied only after you pick it. Going back keeps the previous image.',
-            ),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Cancel'),
@@ -607,11 +603,11 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
                       foregroundColor: scheme.onPrimaryContainer,
                     ),
                     onPressed: () => _pickPhoto(ImageSource.camera),
-                    child: const Text('Take Photo'),
+                    child: const Text('Take photo'),
                   ),
                   TextButton(
                     onPressed: () => _pickPhoto(ImageSource.gallery),
-                    child: const Text('Choose Gallery'),
+                    child: const Text('Choose from gallery'),
                   ),
                 ],
               ),
@@ -665,7 +661,7 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
         ),
         TextButton(
           onPressed: _addSpecies,
-          child: const Text('+ Add new species'),
+          child: const Text('Add new species'),
         ),
         PickerFormField(
           label: 'Mutation',
@@ -675,7 +671,7 @@ class _BirdFormScreenState extends ConsumerState<BirdFormScreen> {
         ),
         TextButton(
           onPressed: _addMutation,
-          child: const Text('+ Add new mutation'),
+          child: const Text('Add new mutation'),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -819,18 +815,11 @@ class _DuplicateSheet extends StatelessWidget {
         const SizedBox(height: 8),
         FilledButton(
           onPressed: () => Navigator.pop(context, 'save'),
-          child: const Text('Save Anyway'),
+          child: const Text('Save anyway'),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, 'edit'),
-          child: const Text('Cancel — edit my entry'),
-        ),
-        Text(
-          'Warning, not a hard block. Save Anyway keeps the entered values and does not overwrite the existing bird.',
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: scheme.onSurfaceVariant),
+          child: const Text('Edit my entry'),
         ),
       ],
     );

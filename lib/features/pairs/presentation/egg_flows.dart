@@ -7,7 +7,6 @@ import '../../../core/providers.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/lucide_icons.dart';
 import '../../../core/utils.dart';
-import '../../../core/widgets/app_chrome.dart';
 import '../../../core/widgets/egg_clutch_widgets.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/helpers.dart';
@@ -96,14 +95,9 @@ class EggFlows {
               style: muted,
             ),
             const SizedBox(height: 16),
-            const AppNotice(
-              message:
-                  'Starting a round does not alter existing eggs or close earlier rounds.',
-            ),
-            const SizedBox(height: 16),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Start Round'),
+              child: const Text('Start round'),
             ),
             const SizedBox(height: 4),
             TextButton(
@@ -125,8 +119,8 @@ class EggFlows {
       title: 'Delete ${roundLabel(roundNo(c))}?',
       message: 'All eggs in this round will be deleted. Chicks you already '
           'saved as birds are kept.',
-      okText: 'Delete Round',
-      cancelText: 'Keep Round',
+      okText: 'Delete round',
+      cancelText: 'Keep round',
       destructive: true,
     );
     if (!ok) return false;
@@ -175,8 +169,8 @@ class EggFlows {
               'recalculate. No bird record is affected; this egg has no linked chick.'
           : 'The egg record is deleted from this round. Pair totals will '
               'recalculate. The linked chick stays in your birds.',
-      okText: 'Delete Egg',
-      cancelText: 'Keep Egg',
+      okText: 'Delete egg',
+      cancelText: 'Keep egg',
       destructive: true,
     );
     if (!ok) return;
@@ -204,9 +198,9 @@ class EggFlows {
       chickId = await Navigator.of(context).push<int>(
         AppMotion.fadeRoute<int>(BirdFormScreen(
           bird: prefill,
-          title: 'Hatch + Add Chick',
-          saveLabel: 'Save Chick & Mark Hatched',
-          cancelLabel: 'Cancel — keep egg unchanged',
+          title: 'Hatch and add chick',
+          saveLabel: 'Save chick and mark hatched',
+          cancelLabel: 'Cancel',
           notice:
               'Prefilled from $pairCode · $label. Egg stays ${eggStatusLabel(e.status)} until this bird saves successfully.',
         )),
@@ -281,8 +275,8 @@ class EggFlows {
             title: 'End $pairCode?',
             message:
                 'Pair status becomes Ended. Birds, rounds, eggs and linked chicks remain in your records.',
-            okText: 'End Pair',
-            cancelText: 'Keep Active',
+            okText: 'End pair',
+            cancelText: 'Keep active',
             destructive: true,
           )
         : await confirm(
@@ -290,7 +284,7 @@ class EggFlows {
             title: 'Reactivate $pairCode?',
             message:
                 'Return this pair to Active. Keep the original pairing date, birds and all previous rounds. You can start another round after reactivating. This does not create or reset eggs.',
-            okText: 'Reactivate Pair',
+            okText: 'Reactivate pair',
           );
     if (!ok) return;
     if (ending) {
@@ -374,7 +368,7 @@ class _AddEggSheetState extends State<_AddEggSheet> {
         const SizedBox(height: 16),
         FilledButton(
           onPressed: () => Navigator.pop(context, _lay),
-          child: const Text('Save Egg'),
+          child: const Text('Save egg'),
         ),
         const SizedBox(height: 4),
         TextButton(
@@ -445,17 +439,17 @@ class _EggActionsSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Update egg', style: text.titleMedium),
-              row('Mark Fertile', 'fertile'),
-              row('Mark Infertile', 'infertile'),
-              row('Mark Failed', 'failed'),
-              row('Hatched + Add Chick', 'hatch_chick',
+              row('Mark fertile', 'fertile'),
+              row('Mark infertile', 'infertile'),
+              row('Mark failed', 'failed'),
+              row('Hatched, add chick', 'hatch_chick',
                   trailing: LucideIcons.egg),
-              row('Hatched Without Bird Record', 'hatch_plain',
+              row('Hatched without bird record', 'hatch_plain',
                   trailing: LucideIcons.egg),
-              row('Reset Status', 'reset'),
-              row('Change Lay Date', 'date'),
+              row('Reset status', 'reset'),
+              row('Change lay date', 'date'),
               row(
-                'Open Linked Chick',
+                'Open linked chick',
                 'open_chick',
                 sub: hasChick
                     ? null
@@ -464,7 +458,7 @@ class _EggActionsSheet extends StatelessWidget {
                     hasChick ? LucideIcons.chevronRight : LucideIcons.lock,
                 locked: !hasChick,
               ),
-              row('Delete Egg', 'delete',
+              row('Delete egg', 'delete',
                   trailing: LucideIcons.trash2, danger: true),
             ],
           ),

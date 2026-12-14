@@ -107,9 +107,7 @@ class _OpenFailed extends StatelessWidget {
           children: [
             const AppPageHeader(
                 title: 'Opening your records', trailing: AppBrandMark()),
-            const AppNotice(
-              message: 'Offline-ready. No account or internet needed.',
-            ).padded(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
+            const SizedBox(height: 16),
             _PlainCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,10 +133,6 @@ class _OpenFailed extends StatelessWidget {
       ),
     );
   }
-}
-
-extension on Widget {
-  Widget padded(EdgeInsets p) => Padding(padding: p, child: this);
 }
 
 class _PlainCard extends StatelessWidget {

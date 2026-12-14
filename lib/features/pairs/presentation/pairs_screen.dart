@@ -61,10 +61,6 @@ class PairsScreen extends ConsumerWidget {
           message:
               'Choose two birds of the same species to create your first pair.',
         ),
-        AppNotice(
-          message:
-              'Add birds before creating a pair. Your individual bird records stay separate from pair history.',
-        ),
       ]);
     } else {
       children.add(Align(
@@ -104,7 +100,7 @@ class PairsScreen extends ConsumerWidget {
               children: [
                 FilledButton(
                   onPressed: () => _newPair(context, ref),
-                  child: const Text('+ New Pair'),
+                  child: const Text('New pair'),
                 ),
               ],
             ),

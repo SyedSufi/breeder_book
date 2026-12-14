@@ -7,7 +7,7 @@ import '../theme/lucide_icons.dart';
 // sticky action bar, bottom navigation, search field, notice, chips, skeleton.
 
 /// Small label above the page title ("R0 / R1" in the design).
-const String kReleaseTag = 'R0 / R1';
+
 
 /// Page identity: tiny primary kicker + 22 px title, optional trailing icon.
 /// With [onBack] it shows a back arrow first (detail screens).
@@ -20,7 +20,7 @@ class AppPageHeader extends StatelessWidget {
   const AppPageHeader({
     super.key,
     required this.title,
-    this.kicker = kReleaseTag,
+    this.kicker,
     this.trailing,
     this.onBack,
   });

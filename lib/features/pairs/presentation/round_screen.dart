@@ -82,17 +82,13 @@ class RoundScreen extends ConsumerWidget {
               ? null
               : () => flows.openBird(eggs[i].chickBirdId!),
         ),
-      AppNotice(
-        message:
-            'Expected hatch = lay date + ${data.incubationDays} days. “Hatching soon” means within 3 days.',
-      ),
       TextButton(
         onPressed: () async {
           if (await flows.deleteRound(clutch!) && context.mounted) {
             Navigator.maybePop(context);
           }
         },
-        child: const Text('Delete Round'),
+        child: const Text('Delete round'),
       ),
     ];
 
@@ -117,7 +113,7 @@ class RoundScreen extends ConsumerWidget {
               children: [
                 FilledButton(
                   onPressed: () => flows.addEgg(clutch!),
-                  child: const Text('+ Add Egg'),
+                  child: const Text('Add egg'),
                 ),
               ],
             ),

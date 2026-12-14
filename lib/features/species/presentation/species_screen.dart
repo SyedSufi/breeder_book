@@ -64,10 +64,6 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                 ],
               ),
             ),
-          const AppNotice(
-            message:
-                'Incubation values are editable sample defaults, not guarantees. Species in use cannot be deleted.',
-          ),
         ];
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -84,7 +80,7 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
         child: Column(
           children: [
             AppPageHeader(
-              title: 'Species & Mutations',
+              title: 'Species and mutations',
               onBack: () => Navigator.maybePop(context),
             ),
             Expanded(child: body),
@@ -97,7 +93,7 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
                     invalidateSpeciesCaches(ref);
                     if (id != null && mounted) setState(() => _expanded = id);
                   },
-                  child: const Text('+ Add Species'),
+                  child: const Text('Add species'),
                 ),
               ],
             ),
@@ -249,7 +245,7 @@ class _ExpandedSpecies extends ConsumerWidget {
                 editIncubation,
               ),
               row(
-                'Delete Species',
+                'Delete species',
                 inUse ? 'Blocked: species is in use' : 'Removes the species',
                 Icon(inUse ? LucideIcons.lock : LucideIcons.trash2,
                     size: 20, color: scheme.onSurfaceVariant),
@@ -307,7 +303,7 @@ class _IncubationSheetState extends State<_IncubationSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Edit Incubation', style: text.titleLarge),
+        Text('Edit incubation', style: text.titleLarge),
         const SizedBox(height: 4),
         Text(widget.species.name,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
@@ -332,7 +328,7 @@ class _IncubationSheetState extends State<_IncubationSheet> {
               'Expected hatch dates are calculated from this value, so existing eggs of this species will show updated dates.',
         ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: _save, child: const Text('Save Days')),
+        FilledButton(onPressed: _save, child: const Text('Save')),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),

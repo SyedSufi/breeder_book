@@ -153,7 +153,7 @@ class ChickSavedScreen extends ConsumerWidget {
                 ),
                 TextButton(
                   onPressed: () => Navigator.maybePop(context),
-                  child: const Text('Back to Round'),
+                  child: const Text('Back to round'),
                 ),
               ],
             ),

@@ -26,7 +26,7 @@ class PairDetailScreen extends ConsumerWidget {
           child: Column(
             children: [
               AppPageHeader(
-                title: 'Pair Detail',
+                title: 'Pair details',
                 onBack: () => Navigator.maybePop(context),
               ),
               Expanded(child: body),
@@ -96,8 +96,8 @@ class _PairDetailBody extends ConsumerWidget {
         title: 'Delete pair?',
         message:
             'This deletes the pair with all its rounds and eggs. The chicks you already saved as birds are kept.',
-        okText: 'Delete Pair',
-        cancelText: 'Keep Pair',
+        okText: 'Delete pair',
+        cancelText: 'Keep pair',
         destructive: true,
       );
       if (!ok) return;
@@ -284,15 +284,15 @@ class _PairDetailBody extends ConsumerWidget {
           foregroundColor: scheme.onPrimaryContainer,
         ),
         onPressed: editPair,
-        child: const Text('Edit Pair'),
+        child: const Text('Edit pair'),
       ),
       Column(
         children: [
           TextButton(
             onPressed: flows.toggleStatus,
-            child: Text(p.status == 'active' ? 'End Pair' : 'Reactivate Pair'),
+            child: Text(p.status == 'active' ? 'End pair' : 'Reactivate pair'),
           ),
-          TextButton(onPressed: deletePair, child: const Text('Delete Pair')),
+          TextButton(onPressed: deletePair, child: const Text('Delete pair')),
         ],
       ),
       Text(
@@ -308,7 +308,7 @@ class _PairDetailBody extends ConsumerWidget {
         child: Column(
           children: [
             AppPageHeader(
-              title: 'Pair Detail',
+              title: 'Pair details',
               onBack: () => Navigator.maybePop(context),
             ),
             Expanded(
@@ -323,7 +323,7 @@ class _PairDetailBody extends ConsumerWidget {
               children: [
                 FilledButton(
                   onPressed: flows.startRound,
-                  child: const Text('+ New Round'),
+                  child: const Text('New round'),
                 ),
               ],
             ),

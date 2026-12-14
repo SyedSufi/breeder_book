@@ -231,9 +231,9 @@ class ClutchRoundCard extends StatelessWidget {
               foregroundColor: scheme.onPrimaryContainer,
             ),
             onPressed: onOpen,
-            child: const Text('Open Round'),
+            child: const Text('Open round'),
           ),
-          TextButton(onPressed: onAddEgg, child: const Text('+ Add Egg')),
+          TextButton(onPressed: onAddEgg, child: const Text('Add egg')),
         ],
       ),
     );

@@ -520,7 +520,7 @@ class _NewSpeciesSheetState extends State<_NewSpeciesSheet> {
         ),
         const SizedBox(height: 20),
         _SheetButtons(
-          okText: 'Save Species',
+          okText: 'Save species',
           onCancel: () => Navigator.pop(context),
           onOk: _submit,
         ),
@@ -680,7 +680,7 @@ class ErrorState extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: onRetry,
-                child: const Text('Retry Loading'),
+                child: const Text('Try again'),
               ),
             ],
           ],

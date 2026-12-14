@@ -33,7 +33,7 @@ class BirdDetailScreen extends ConsumerWidget {
           child: Column(
             children: [
               AppPageHeader(
-                title: 'Bird Detail',
+                title: 'Bird details',
                 onBack: () => Navigator.maybePop(context),
               ),
               Expanded(child: body),
@@ -235,7 +235,7 @@ class _DetailBody extends ConsumerWidget {
         ),
       TextButton(
         onPressed: () => _delete(context, ref),
-        child: const Text('Delete Bird'),
+        child: const Text('Delete bird'),
       ),
     ];
 
@@ -245,7 +245,7 @@ class _DetailBody extends ConsumerWidget {
         child: Column(
           children: [
             AppPageHeader(
-              title: 'Bird Detail',
+              title: 'Bird details',
               onBack: () => Navigator.maybePop(context),
             ),
             Expanded(
@@ -260,7 +260,7 @@ class _DetailBody extends ConsumerWidget {
               children: [
                 FilledButton(
                   onPressed: () => _edit(context),
-                  child: const Text('Edit Bird'),
+                  child: const Text('Edit bird'),
                 ),
               ],
             ),

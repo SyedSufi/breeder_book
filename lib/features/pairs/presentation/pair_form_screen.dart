@@ -147,7 +147,7 @@ class _PairFormScreenState extends ConsumerState<PairFormScreen> {
         child: Column(
           children: [
             AppPageHeader(
-              title: _isEdit ? 'Edit Pair' : 'Create Pair',
+              title: _isEdit ? 'Edit pair' : 'Create pair',
               onBack: () => Navigator.maybePop(context),
             ),
             Expanded(
@@ -164,7 +164,7 @@ class _PairFormScreenState extends ConsumerState<PairFormScreen> {
               children: [
                 FilledButton(
                   onPressed: _loading ? null : _save,
-                  child: const Text('Save Pair'),
+                  child: const Text('Save pair'),
                 ),
                 TextButton(
                   onPressed: () => Navigator.maybePop(context),

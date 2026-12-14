@@ -173,9 +173,6 @@ class _BirdsListScreenState extends ConsumerState<BirdsListScreen> {
           onPressed: () => ref.read(homeTabProvider.notifier).state = 2,
           child: const Text('Restore an existing backup'),
         ),
-        const AppNotice(
-          message: 'Local records work without an account or connection.',
-        ),
       ]);
     } else {
       final list = birds ?? const <Bird>[];
@@ -247,7 +244,7 @@ class _BirdsListScreenState extends ConsumerState<BirdsListScreen> {
               children: [
                 FilledButton(
                   onPressed: _addBird,
-                  child: const Text('+ Add Bird'),
+                  child: const Text('Add bird'),
                 ),
               ],
             ),

@@ -74,7 +74,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Filter Birds', style: text.titleLarge),
+        Text('Filter birds', style: text.titleLarge),
         const SizedBox(height: 16),
         AppSelectField<String>(
           label: 'Status',
@@ -222,7 +222,7 @@ class _SortSheetState extends State<_SortSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Sort Birds', style: text.titleLarge),
+        Text('Sort birds', style: text.titleLarge),
         const SizedBox(height: 16),
         AppSurfaceCard(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -266,7 +266,7 @@ class _SortSheetState extends State<_SortSheet> {
         FilledButton(
           onPressed: () =>
               Navigator.pop(context, (sort: _sort, descending: _desc)),
-          child: const Text('Apply Sort'),
+          child: const Text('Apply sort'),
         ),
         const SizedBox(height: 4),
         TextButton(

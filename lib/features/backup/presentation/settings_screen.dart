@@ -112,7 +112,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           FilledButton.icon(
             onPressed: _busy ? null : _export,
             icon: const Icon(LucideIcons.upload, size: 20),
-            label: const Text('Export Backup'),
+            label: const Text('Export backup'),
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -122,7 +122,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             onPressed: _busy ? null : _import,
             icon: const Icon(LucideIcons.download, size: 20),
-            label: const Text('Restore Backup'),
+            label: const Text('Restore backup'),
           ),
         ],
       ),
@@ -132,7 +132,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       AppSurfaceCard(
         padding: const EdgeInsets.all(4),
         child: ListTile(
-          title: const Text('Species & Mutations'),
+          title: const Text('Species and mutations'),
           subtitle: const Text('Incubation and mutation lists'),
           trailing:
               Icon(LucideIcons.chevronRight, color: scheme.onSurfaceVariant),

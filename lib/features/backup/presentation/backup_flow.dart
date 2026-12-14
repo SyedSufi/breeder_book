@@ -201,7 +201,7 @@ class _ExportBackupScreenState extends ConsumerState<ExportBackupScreen> {
     switch (_phase) {
       case _ExportPhase.creating:
         return _FlowPage(
-          title: 'Creating Backup',
+          title: 'Creating backup',
           body: [
             _progress(context, 'Adding records and photos',
                 'Keep this screen open',
@@ -213,7 +213,7 @@ class _ExportBackupScreenState extends ConsumerState<ExportBackupScreen> {
         );
       case _ExportPhase.ready:
         return _FlowPage(
-          title: 'Share Backup',
+          title: 'Share backup',
           onBack: () {},
           body: [
             const AppNotice(message: 'Backup file is ready.'),
@@ -252,7 +252,7 @@ class _ExportBackupScreenState extends ConsumerState<ExportBackupScreen> {
         );
       case _ExportPhase.failed:
         return _FlowPage(
-          title: 'Export Failed',
+          title: 'Export failed',
           onBack: () {},
           body: [
             const AppNotice(error: true, message: 'Backup could not be created.'),
@@ -264,18 +264,18 @@ class _ExportBackupScreenState extends ConsumerState<ExportBackupScreen> {
           actions: [
             FilledButton(
               onPressed: _prepare,
-              child: const Text('Retry export'),
+              child: const Text('Try again'),
             ),
             FilledButton(
               style: _paleStyle(context),
               onPressed: () => Navigator.pop(context),
-              child: const Text('Back to Backup'),
+              child: const Text('Back to backup'),
             ),
           ],
         );
       case _ExportPhase.prepare:
         return _FlowPage(
-          title: 'Export Backup',
+          title: 'Export backup',
           onBack: () {},
           body: [
             _infoCard(context, 'Everything needed to restore', [
@@ -283,14 +283,11 @@ class _ExportBackupScreenState extends ConsumerState<ExportBackupScreen> {
               const SizedBox(height: 8),
               const AppTagChip(label: 'Photos included'),
             ]),
-            const AppNotice(
-                message:
-                    'The backup is a ZIP file. Share it to Drive or WhatsApp to keep it safe.'),
           ],
           actions: [
             FilledButton(
               onPressed: _prepare,
-              child: const Text('Prepare Backup'),
+              child: const Text('Prepare backup'),
             ),
           ],
         );
@@ -380,7 +377,7 @@ class _RestoreBackupScreenState extends ConsumerState<RestoreBackupScreen> {
     switch (_phase) {
       case _RestorePhase.intro:
         return _FlowPage(
-          title: 'Restore Backup',
+          title: 'Restore backup',
           onBack: () {},
           body: [
             const AppNotice(
@@ -403,7 +400,7 @@ class _RestoreBackupScreenState extends ConsumerState<RestoreBackupScreen> {
           actions: [
             FilledButton(
               onPressed: _choose,
-              child: const Text('Choose Backup File'),
+              child: const Text('Choose backup file'),
             ),
             FilledButton(
               style: _paleStyle(context),
@@ -448,7 +445,7 @@ class _RestoreBackupScreenState extends ConsumerState<RestoreBackupScreen> {
                 foregroundColor: Theme.of(context).colorScheme.onError,
               ),
               onPressed: _restore,
-              child: const Text('Replace All & Restore'),
+              child: const Text('Replace all and restore'),
             ),
             FilledButton(
               style: _paleStyle(context),
@@ -457,13 +454,13 @@ class _RestoreBackupScreenState extends ConsumerState<RestoreBackupScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel — keep current data'),
+              child: const Text('Keep current data'),
             ),
           ],
         );
       case _RestorePhase.restoring:
         return _FlowPage(
-          title: 'Restoring Backup',
+          title: 'Restoring backup',
           body: [
             _progress(context, 'Validating and staging your backup',
                 'Please wait'),
@@ -475,7 +472,7 @@ class _RestoreBackupScreenState extends ConsumerState<RestoreBackupScreen> {
         );
       case _RestorePhase.complete:
         return _FlowPage(
-          title: 'Restore Complete',
+          title: 'Restore complete',
           body: [
             const AppNotice(
                 message: 'Backup restored. Local records were replaced.'),
@@ -492,13 +489,13 @@ class _RestoreBackupScreenState extends ConsumerState<RestoreBackupScreen> {
                 ref.read(homeTabProvider.notifier).state = 0;
                 Navigator.pop(context);
               },
-              child: const Text('Open Birds'),
+              child: const Text('Open birds'),
             ),
           ],
         );
       case _RestorePhase.failed:
         return _FlowPage(
-          title: _newer ? 'Newer Backup Version' : 'Restore Failed',
+          title: _newer ? 'Newer backup version' : 'Restore failed',
           onBack: () {},
           body: [
             AppNotice(error: true, message: _error),
@@ -514,7 +511,7 @@ class _RestoreBackupScreenState extends ConsumerState<RestoreBackupScreen> {
             FilledButton(
               style: _paleStyle(context),
               onPressed: () => Navigator.pop(context),
-              child: const Text('Back to Backup'),
+              child: const Text('Back to backup'),
             ),
           ],
         );
