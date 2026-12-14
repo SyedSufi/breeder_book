@@ -260,7 +260,7 @@ class _PairDetailBody extends ConsumerWidget {
       Text('Rounds', style: text.titleLarge),
       if (clutches.isEmpty)
         Text(
-          'No rounds yet. Tap "+ New Round" when the hen starts laying, then add each egg.',
+          'No rounds yet. Tap New round when the hen starts laying, then add each egg.',
           style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
       for (var i = clutches.length - 1; i >= 0; i--)

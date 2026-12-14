@@ -64,7 +64,7 @@ class RoundScreen extends ConsumerWidget {
         ),
       ),
       if (eggs.isEmpty)
-        Text('No eggs yet. Tap "+ Add Egg" when the hen lays one.',
+        Text('No eggs yet. Tap Add egg when the hen lays one.',
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
       for (var i = 0; i < eggs.length; i++)
         EggCard(

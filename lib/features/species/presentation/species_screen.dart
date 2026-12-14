@@ -33,7 +33,7 @@ class _SpeciesScreenState extends ConsumerState<SpeciesScreen> {
           return const EmptyState(
             icon: LucideIcons.bird,
             title: 'No species yet',
-            message: 'Tap "+ Add Species" to add one.',
+            message: 'Tap Add species to add one.',
           );
         }
         final open = catalog.species.firstWhere(
@@ -201,7 +201,7 @@ class _ExpandedSpecies extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${s.name} · expanded', style: text.titleLarge),
+              Text(s.name, style: text.titleLarge),
               const SizedBox(height: 8),
               Text(
                 '${s.incubationDays} incubation days · '
@@ -210,10 +210,6 @@ class _ExpandedSpecies extends ConsumerWidget {
                     text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 12),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: AppTagChip(label: 'Expanded'),
-              ),
               const SizedBox(height: 8),
               for (final m in mutations)
                 FutureBuilder<List<String>>(
@@ -233,7 +229,7 @@ class _ExpandedSpecies extends ConsumerWidget {
                   },
                 ),
               row(
-                'Add Mutation',
+                'Add mutation',
                 null,
                 Icon(LucideIcons.plus, color: scheme.onSurfaceVariant),
                 addMutation,
