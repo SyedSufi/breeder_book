@@ -21,7 +21,7 @@ class AppearanceCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.brightness_6_outlined, color: scheme.primary),
+              Icon(Icons.brightness_6_outlined, color: scheme.onSurfaceVariant),
               const SizedBox(width: 10),
               Text(
                 'Appearance',

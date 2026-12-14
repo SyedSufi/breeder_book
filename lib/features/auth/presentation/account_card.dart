@@ -19,7 +19,7 @@ class AccountCard extends ConsumerWidget {
     if (user != null) {
       return AppSurfaceCard(
         child: ListTile(
-          leading: Icon(Icons.account_circle_outlined, color: scheme.primary),
+          leading: Icon(Icons.account_circle_outlined, color: scheme.onSurfaceVariant),
           title: Text(
             user.email ?? 'Signed in',
             maxLines: 1,
@@ -42,7 +42,7 @@ class AccountCard extends ConsumerWidget {
 
     return AppSurfaceCard(
       child: ListTile(
-        leading: Icon(Icons.account_circle_outlined, color: scheme.primary),
+        leading: Icon(Icons.account_circle_outlined, color: scheme.onSurfaceVariant),
         title: const Text('Account'),
         subtitle: const Text('Optional. Sign in or create an account'),
         trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),

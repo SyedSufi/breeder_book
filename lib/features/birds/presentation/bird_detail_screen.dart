@@ -203,10 +203,6 @@ class _DetailBody extends ConsumerWidget {
           onOpen: (o) {
             if (o.id != b.id) _open(context, o.id!);
           }),
-      Text(
-        'Tap a registered ancestor to open its detail. “?” = unknown; “Not in list” = manually entered parent.',
-        style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-      ),
       Text('Offspring', style: text.titleMedium),
       if (children.isEmpty)
         const AppSurfaceCard(

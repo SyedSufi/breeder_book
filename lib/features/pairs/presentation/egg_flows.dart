@@ -197,7 +197,7 @@ class EggFlows {
           saveLabel: 'Save chick and mark hatched',
           cancelLabel: 'Cancel',
           notice:
-              'Prefilled from $pairCode · $label. Egg stays ${eggStatusLabel(e.status)} until this bird saves successfully.',
+              'Prefilled from $pairCode · $label.',
         )),
       );
       if (chickId == null) return; // cancelled: egg stays unchanged

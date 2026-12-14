@@ -113,7 +113,7 @@ class _CloudBackupCardState extends ConsumerState<CloudBackupCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.cloud_upload_outlined, color: scheme.primary),
+                Icon(Icons.cloud_upload_outlined, color: scheme.onSurfaceVariant),
                 const SizedBox(width: 10),
                 Text('Cloud backup',
                     style: Theme.of(context)

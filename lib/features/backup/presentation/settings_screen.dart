@@ -87,7 +87,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             Text('Your records live on this device', style: text.titleMedium),
             const SizedBox(height: 12),
-            Icon(LucideIcons.databaseBackup, size: 40, color: scheme.primary),
+            Icon(LucideIcons.databaseBackup,
+                size: 40, color: scheme.onSurfaceVariant),
             const SizedBox(height: 12),
             Text(
               'No account required. Export a backup to protect against a lost or damaged phone.',
@@ -142,7 +143,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
       Text(
-        '$kAppName · Version 0.1.0. Local data is available offline.',
+        '$kAppName · Version 0.1.0',
         style: muted,
       ),
     ];

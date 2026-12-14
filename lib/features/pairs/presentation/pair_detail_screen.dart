@@ -227,28 +227,21 @@ class _PairDetailBody extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Expanded(child: stat('${eggs.length}', 'total eggs')),
+              Expanded(child: stat('${eggs.length}', 'eggs')),
               const SizedBox(width: 12),
-              Expanded(child: stat('$fertile', 'fertile¹')),
-              const SizedBox(width: 12),
-              Expanded(child: stat('$infertile', 'infertile')),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
               Expanded(child: stat('$hatched', 'hatched')),
               const SizedBox(width: 12),
-              Expanded(child: stat(pct(fertility), 'fertility¹')),
-              const SizedBox(width: 12),
-              Expanded(child: stat(pct(hatchRate), 'hatch rate²')),
+              Expanded(child: stat(pct(hatchRate), 'hatch rate')),
             ],
           ),
         ],
       ),
       Text(
-        '${failed == 1 ? '1 failed egg' : '$failed failed eggs'} · '
-        '${data.speciesName ?? 'Incubation'}: ${data.incubationDays} days',
+        [
+          if (fertility != null) 'Fertility $fertility%',
+          if (failed > 0) '$failed failed',
+          '${data.incubationDays}-day incubation',
+        ].join(' · '),
         style: muted,
       ),
       if (soonDue != null)
@@ -294,11 +287,6 @@ class _PairDetailBody extends ConsumerWidget {
           ),
           TextButton(onPressed: deletePair, child: const Text('Delete pair')),
         ],
-      ),
-      Text(
-        '¹ Fertile includes hatched eggs; fertility = fertile ÷ (fertile + infertile). '
-        '² Hatch rate = hatched ÷ fertile. Failed eggs are left out of both.',
-        style: muted,
       ),
     ];
 

@@ -217,7 +217,7 @@ class _ExpandedSpecies extends ConsumerWidget {
                   builder: (_, snap) {
                     final rings = snap.data ?? const <String>[];
                     final sub = rings.isEmpty
-                        ? 'No birds using this value'
+                        ? null
                         : 'Used by ${rings.length > 2 ? '${rings.take(2).join(', ')} +${rings.length - 2}' : rings.join(' and ')}';
                     return row(
                       m.name,
