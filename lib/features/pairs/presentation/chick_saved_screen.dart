@@ -27,7 +27,14 @@ class ChickSavedScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bird = ref.watch(birdProvider(chickId)).valueOrNull;
+    final asyncBird = ref.watch(birdProvider(chickId));
+    // The chick was deleted from its detail page: this page no longer applies.
+    if (asyncBird.hasValue && asyncBird.value == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) Navigator.maybePop(context);
+      });
+    }
+    final bird = asyncBird.valueOrNull;
     final tree = ref.watch(birdPedigreeProvider(chickId)).valueOrNull;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;

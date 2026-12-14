@@ -89,11 +89,6 @@ class EggFlows {
               'This creates ${roundLabel(next)} for $pairNames. Add eggs when they are laid.',
               style: muted,
             ),
-            const SizedBox(height: 8),
-            Text(
-              'No mandatory date, clutch size or other new fields are required.',
-              style: muted,
-            ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -332,8 +327,6 @@ class _AddEggSheetState extends State<_AddEggSheet> {
             if (d != null && mounted) setState(() => _lay = d);
           },
         ),
-        const SizedBox(height: 6),
-        const FieldHint('Tap to open the date picker. Defaults to today.'),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
@@ -359,11 +352,6 @@ class _AddEggSheetState extends State<_AddEggSheet> {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Status starts as Unknown. Mark fertility after checking.',
-          style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 16),
         FilledButton(
