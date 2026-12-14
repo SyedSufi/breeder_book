@@ -61,7 +61,7 @@ Same ring + same saal par ek sheet aati hai: **This ring and year already exist*
 ### Search, Filter, Sort
 - Upar search box: ring, species, mutation ya cage likh kar dhundein.
 - **Filter**: status, gender, species.
-- **Sort**: Ring number, Ring year, Hatch date/age, Species, Newest. Direction bhi badal sakte hain.
+- **Sort**: Ring number, Ring year, Hatch date / age, Species, Recently added. Direction bhi badal sakte hain.
 
 ---
 
