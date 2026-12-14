@@ -31,7 +31,10 @@ class ChickSavedScreen extends ConsumerWidget {
     // The chick was deleted from its detail page: this page no longer applies.
     if (asyncBird.hasValue && asyncBird.value == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) Navigator.maybePop(context);
+        // Several rebuilds can queue this callback; pop only once.
+        if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+          Navigator.pop(context);
+        }
       });
     }
     final bird = asyncBird.valueOrNull;

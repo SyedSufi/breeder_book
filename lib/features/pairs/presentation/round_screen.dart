@@ -32,7 +32,10 @@ class RoundScreen extends ConsumerWidget {
       if (data != null && clutch == null) {
         // The round was deleted: leave this screen.
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) Navigator.maybePop(context);
+          // Several rebuilds can queue this callback; pop only once.
+          if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+            Navigator.pop(context);
+          }
         });
       }
       return Scaffold(
@@ -83,11 +86,8 @@ class RoundScreen extends ConsumerWidget {
               : () => flows.openBird(eggs[i].chickBirdId!),
         ),
       TextButton(
-        onPressed: () async {
-          if (await flows.deleteRound(clutch!) && context.mounted) {
-            Navigator.maybePop(context);
-          }
-        },
+        // The page closes itself once the round no longer exists.
+        onPressed: () => flows.deleteRound(clutch!),
         child: const Text('Delete round'),
       ),
     ];

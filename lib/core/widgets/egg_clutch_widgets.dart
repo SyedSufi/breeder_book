@@ -4,7 +4,6 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/lucide_icons.dart';
 import '../utils.dart';
-import 'helpers.dart';
 
 /// Egg status as written in the design ("laid" is shown as Unknown until the
 /// breeder checks fertility).
@@ -126,52 +125,53 @@ class EggCard extends StatelessWidget {
       if (egg.chickBirdId == null && egg.status != 'hatched') 'No chick linked',
     ].join(' · ');
 
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(16),
+    return InkWell(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Egg $number',
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              EggStatusChip(status: egg.status),
-              const Spacer(),
-              if (soon && dueIso != null) const HatchingSoonChip(),
-            ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: Theme.of(context).dividerColor),
           ),
-          const SizedBox(height: 12),
-          Text(main,
-              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-          if (hint.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(hint, style: muted),
-          ],
-          if (egg.chickBirdId != null) ...[
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: onOpenChick,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Linked chick', style: text.titleSmall),
-                        const SizedBox(height: 4),
-                        Text(chickLabel ?? 'Chick record', style: muted),
-                      ],
-                    ),
-                  ),
-                  Icon(LucideIcons.chevronRight,
-                      size: 20, color: scheme.onSurfaceVariant),
-                ],
-              ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('Egg $number',
+                    style: text.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(width: 10),
+                EggStatusChip(status: egg.status),
+                const Spacer(),
+                if (soon && dueIso != null) const HatchingSoonChip(),
+              ],
             ),
+            const SizedBox(height: 8),
+            Text(main, style: text.bodyMedium),
+            if (hint.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(hint, style: muted),
+            ],
+            if (egg.chickBirdId != null) ...[
+              const SizedBox(height: 10),
+              InkWell(
+                onTap: onOpenChick,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text('Chick ${chickLabel ?? ''}'.trim(),
+                          style: text.titleSmall),
+                    ),
+                    Icon(LucideIcons.chevronRight,
+                        size: 20, color: scheme.onSurfaceVariant),
+                  ],
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -210,30 +210,43 @@ class ClutchRoundCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return AppSurfaceCard(
-      padding: const EdgeInsets.all(16),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor),
+        ),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '$roundLabel · Started ${showDate(clutch.startDate)}',
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             eggs.isEmpty ? 'No eggs yet' : _summary,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 12),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: scheme.primaryContainer,
-              foregroundColor: scheme.onPrimaryContainer,
-            ),
-            onPressed: onOpen,
-            child: const Text('Open round'),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              TextButton(
+                style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero, minimumSize: const Size(0, 40)),
+                onPressed: onOpen,
+                child: const Text('Open round'),
+              ),
+              const SizedBox(width: 24),
+              TextButton(
+                style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero, minimumSize: const Size(0, 40)),
+                onPressed: onAddEgg,
+                child: const Text('Add egg'),
+              ),
+            ],
           ),
-          TextButton(onPressed: onAddEgg, child: const Text('Add egg')),
         ],
       ),
     );
