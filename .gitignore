@@ -58,6 +58,7 @@ key.properties
 **/*.keystore
 **/*.jks
 **/google-services.json
+env.json
 
 # iOS / macOS generated
 **/Pods/
